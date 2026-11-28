@@ -26,7 +26,40 @@ def _stat_cards():
                 unsafe_allow_html=True)
 
 
+def _landing_style():
+    """One photo behind the whole landing page (fixed, so it stays while the page scrolls), a 50% dark green
+    tint, light text, and dark text inside cards. Only the look changes: blocks, text and buttons are the same."""
+    bg = ui.bg_style("hero", fallback="#0C1910")
+    lime, forest, off = "#A9D94B", "#0C1910", "#F7F3EA"
+    app = '[data-testid="stAppViewContainer"]:has(.st-key-landing)'
+    return (
+        f"<style>"
+        f"{app} {{ {bg} background-size: cover; background-position: center; background-attachment: fixed; }}"
+        f"{app}::before {{ content: ''; position: fixed; inset: 0; background: rgba(12,25,16,.5); pointer-events: none; z-index: 0; }}"
+        f"[data-testid=\"stMain\"]:has(.st-key-landing) {{ background: transparent; position: relative; z-index: 1; }}"
+        f".st-key-landing h1, .st-key-landing h2, .st-key-landing h3, .st-key-landing p, .st-key-landing .eyebrow,"
+        f" .st-key-landing .lead, .st-key-landing .note {{ color: {off}; }}"
+        f"[data-testid='stMain']:has(.st-key-landing) [data-testid='stRadio'] label p {{ color: {off} !important; }}"
+        f".st-key-landing .hero {{ background: transparent !important; }}"
+        f".st-key-landing .hero::before {{ display: none; }}"
+        f".st-key-landing [class*='st-key-card'] h3, .st-key-landing [class*='st-key-card'] p,"
+        f" .st-key-landing [class*='st-key-card'] .lead, .st-key-landing [class*='st-key-card'] .note,"
+        f" .st-key-landing [class*='st-key-card'] .stat, .st-key-landing [class*='st-key-card'] .stat-label,"
+        f" .st-key-landing [class*='st-key-card'] .eyebrow {{ color: {forest} !important; }}"
+        f".st-key-landing .foot, .st-key-landing .foot p, .st-key-landing .foot h4 {{ color: rgba(247,243,234,.88) !important; border-color: rgba(247,243,234,.25) !important; }}"
+        f".st-key-landing [class*='st-key-cta'] a {{ background: {lime} !important; color: {forest} !important; border: 0 !important; }}"
+        f".st-key-landing [class*='st-key-cta'] a:hover {{ filter: brightness(1.06); }}"
+        f"@media (max-width: 800px) {{ {app} {{ background-position: 62% center; }} }}"
+        f"</style>")
+
+
 def render():
+    st.markdown(_landing_style(), unsafe_allow_html=True)
+    with st.container(key="landing"):
+        _content()
+
+
+def _content():
     pages = st.session_state["_pages"]
 
     st.markdown(

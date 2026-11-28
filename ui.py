@@ -80,6 +80,21 @@ h3 {{ font-size: 1.35rem; }}
 .note {{ font-size: .86rem; color: var(--muted); }}
 .card-tile {{ background: #FFFDF8; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; height: 100%; }}
 
+/* ---------- top navigation: centred, styled as pill buttons; the current page is filled */
+[data-testid="stHeader"] {{ position: relative; }}
+[data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 260px); }}
+[data-testid="stTopNav"] .rc-overflow {{ justify-content: center !important; gap: 10px; }}
+[data-testid="stTopNav"] [data-testid="stTopNavLink"] {{ display: inline-flex; align-items: center; padding: 8px 18px;
+  border-radius: 999px; border: 1px solid #C9D3C2; background: #FFFDF8; color: {C['ink']} !important; font-weight: 600;
+  font-size: .95rem; text-decoration: none; white-space: nowrap;
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .2s ease, box-shadow .25s ease; }}
+[data-testid="stTopNav"] [data-testid="stTopNavLink"]:hover {{ background: {C['lime']}; border-color: {C['lime']};
+  color: {C['forest']} !important; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(12,25,16,.18); }}
+[data-testid="stTopNav"] [data-testid="stTopNavLink"][aria-current="page"] {{ background: {C['forest']};
+  border-color: {C['forest']}; color: {C['off']} !important; }}
+[data-testid="stTopNav"] [data-testid="stTopNavLink"] p {{ color: inherit !important; margin: 0; }}
+[data-testid="stTopNav"] [data-testid="stTopNavLink"][aria-current="page"] * {{ color: {C['off']} !important; }}
+
 /* ---------- navigation buttons (st.page_link inside keyed containers) */
 .cta a {{ border-radius: 999px; padding: .72rem 1.25rem; font-weight: 600; text-decoration: none; transition: transform .2s ease, background .2s ease; }}
 .cta a, .cta a * {{ color: inherit; }}
