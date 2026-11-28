@@ -24,3 +24,21 @@ The app needs internet to download weather data from Open-Meteo. If that fails, 
 - Add the photos listed in `assets/README.md`.
 - Fill in the contact details in `CONTACT` (in `core.py`). They stay hidden until then.
 - The crop table, warning thresholds and the soil salinity labels are rough. Check them with local agronomists.
+
+## Satellite dashboard (Sentinel-2)
+
+Page: **Satellite dashboard** (`views/satellite.py`). It reads real Sentinel-2 Level-2A scenes from the public
+AWS bucket `sentinel-cogs`. No API key or Google account is needed.
+
+- NDVI = (B08 − B04) / (B08 + B04). NDRE uses B05 (red edge). SAVI uses L = 0.5.
+- Clouds and shadows are removed with the scene classification (SCL). Scenes with more than 90% tile cloud are skipped
+  without reading. An observation with fewer than 50% usable field pixels counts as missing.
+- Fields: draw on the map, upload GeoJSON, or search a place (OpenStreetMap Nominatim, needs internet).
+  Saved fields are stored in `data/fields.json` on the server (not in git).
+- Limits: one MGRS tile per field (a field across two tiles uses the tile at its centre). Soil moisture and
+  elevation layers are not connected. Crop Health indicators are patterns in the numbers, not diagnoses.
+
+Module layout: `satellite/sentinel.py` (access), `satellite/indices.py` (indices, statistics, images),
+`satellite/observations.py` (one observation), `satellite/analysis.py` (indicators), `satellite/fields.py`
+(saved fields), `satellite/service.py` (cached access), `satellite/mapview.py` (maps).
+New dependencies: rasterio, shapely, pyproj, mgrs.

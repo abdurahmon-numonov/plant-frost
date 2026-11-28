@@ -7,7 +7,7 @@ import streamlit as st
 
 import ui
 from i18n import DEFAULT_LANG, LANGS, t
-from views import advisor, alerts, explore, home, method
+from views import advisor, alerts, explore, home, method, satellite
 
 st.set_page_config(page_title="Plant + Frost", page_icon="🌱", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -27,6 +27,7 @@ pages = {
     "advisor": st.Page(advisor.render, title=t("nav_recommend"), url_path="advisor"),
     "alerts": st.Page(alerts.render, title=t("nav_alerts"), url_path="alerts"),
     "method": st.Page(method.render, title=t("nav_method"), url_path="method"),
+    "satellite": st.Page(satellite.render, title=t("nav_satellite"), url_path="satellite"),
 }
 st.session_state["_pages"] = pages
 st.navigation(list(pages.values()), position="top").run()

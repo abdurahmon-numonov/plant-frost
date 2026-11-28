@@ -46,12 +46,25 @@ h1 {{ font-size: clamp(2.2rem, 4.2vw, 3.4rem); line-height: 1.08; text-wrap: bal
 h2 {{ font-size: clamp(1.7rem, 2.8vw, 2.4rem); line-height: 1.15; text-wrap: balance; }}
 h3 {{ font-size: 1.35rem; }}
 
+/* ---------- site-wide smooth transitions */
+@keyframes pageIn {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
+.block-container {{ animation: pageIn .55s cubic-bezier(.2,.7,.2,1) both; }}
+.stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {{
+  transition: transform .2s ease, box-shadow .25s ease, background-color .25s ease, color .25s ease, border-color .25s ease; }}
+.stButton > button:hover, .stDownloadButton > button:hover, .stFormSubmitButton > button:hover {{
+  transform: translateY(-1px); box-shadow: 0 6px 16px rgba(30,58,44,.16); }}
+.stButton > button:active, .stFormSubmitButton > button:active {{ transform: translateY(0); }}
+[data-baseweb="tab"], [data-baseweb="select"] > div, [data-baseweb="input"], [data-testid="stNumberInput"] input {{
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease; }}
+[data-testid="stAlert"] {{ animation: rise .5s ease both; }}
+[data-testid="stPageLink-NavLink"], a[data-testid="stPageLink-NavLink"] {{ transition: color .2s ease, background-color .2s ease; }}
+
 /* ---------- entrance motion: fade and rise, staggered with inline delays */
 @keyframes rise {{ from {{ opacity: 0; transform: translateY(22px); }} to {{ opacity: 1; transform: none; }} }}
 @keyframes fade {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
 .rise {{ animation: rise 0.9s cubic-bezier(.2,.7,.2,1) both; }}
 .fade {{ animation: fade 1.2s ease both; }}
-@media (prefers-reduced-motion: reduce) {{ .rise, .fade {{ animation: none; }} }}
+@media (prefers-reduced-motion: reduce) {{ .rise, .fade, .block-container, [data-testid="stAlert"] {{ animation: none !important; }} }}
 
 /* ---------- hero */
 .hero {{ position: relative; overflow: hidden; border-radius: 26px; color: #F7F3EA; min-height: 540px;

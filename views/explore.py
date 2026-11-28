@@ -30,7 +30,7 @@ def render():
     with left:
         with st.container(border=True, key="card_map"):
             st.caption(t("map_hint"))
-            out = st_folium(_map(st.session_state.get("region", "Fergana")), height=470, width=None,
+            out = st_folium(_map(st.session_state.get("region", "Fergana")), height=470, use_container_width=True,
                             returned_objects=["last_object_clicked_tooltip"], key="map")
             clicked = (out or {}).get("last_object_clicked_tooltip")
             if clicked in REGIONS and clicked != st.session_state.get("region"):

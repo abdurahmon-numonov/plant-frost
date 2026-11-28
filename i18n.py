@@ -25,6 +25,7 @@ TXT = {
     "nav_recommend": ("Crop advisor", "Ekin maslahatchisi", "Подбор культур"),
     "nav_alerts": ("Early warnings", "Erta ogohlantirish", "Раннее предупреждение"),
     "nav_method": ("How it works", "Qanday ishlaydi", "Как это работает"),
+    "nav_satellite": ("Satellite dashboard", "Sun'iy yo'ldosh dashboardi", "Спутниковый дашборд"),
     "lang": ("Language", "Til", "Язык"),
     "brand_sub": ("Agricultural intelligence for Uzbekistan", "Qishloq xo'jaligi uchun aqlli tizim",
                   "Агроаналитика для Узбекистана"),
@@ -405,6 +406,10 @@ TXT = {
                     "Таблица культур и пороги предупреждений приблизительные и должны проверяться по местным данным."),
     "demo_badge": ("Demo data", "Demo ma'lumot", "Демо-данные"),
 }
+
+
+from i18n_sat import SAT_TXT  # noqa: E402  (satellite dashboard texts)
+TXT.update(SAT_TXT)
 
 
 def lang() -> int:
