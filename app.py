@@ -7,10 +7,10 @@ Data:     Open-Meteo (free, no API key). Crop numbers are rough, edit CROPS belo
 import json
 import math
 from datetime import date, timedelta
+from html import escape
 from pathlib import Path
 
 import pandas as pd
-import plotly.express as px
 import plotly.graph_objects as go
 import requests
 import streamlit as st
@@ -115,10 +115,38 @@ TXT = {
     "hist_title": ("Last spring frost in each year", "Har yilgi oxirgi bahorgi sovuq sanasi",
                    "Дата последнего весеннего мороза по годам"),
     "hist_hint": (
-        "Each dot is one year. A dot above the green line means frost came after the safe date.",
-        "Har bir nuqta - bitta yil. Yashil chiziqdan yuqoridagi nuqta: sovuq xavfsiz sanadan keyin kelgan.",
-        "Каждая точка - один год. Точка выше зелёной линии: мороз пришёл после безопасной даты.",
+        "Each dot is one year. Red dot: frost came after the crop became sensitive, so it was damaged. "
+        "Green dot: frost came early, so the crop was safe.",
+        "Har bir nuqta - bitta yil. Qizil nuqta: sovuq ekin sezgir bo'lgandan keyin kelgan, hosil zarar ko'rgan. "
+        "Yashil nuqta: sovuq erta kelgan, ekin xavfsiz bo'lgan.",
+        "Каждая точка - один год. Красная точка: мороз пришёл, когда культура уже была уязвима, урожай пострадал. "
+        "Зелёная точка: мороз пришёл рано, культура была в безопасности.",
     ),
+    "strip_title": ("Next 7 nights for {c}", "{c} uchun keyingi 7 tun", "Следующие 7 ночей: {c}"),
+    "lg_safe": ("Safe", "Xavfsiz", "Безопасно"),
+    "lg_watch": ("Watch", "Diqqat", "Внимание"),
+    "lg_danger": ("Frost danger", "Sovuq xavfi", "Опасность мороза"),
+    "dmg_label": ("{c} is damaged below {t}°C", "{c} {t}°C dan pastda zararlanadi",
+                  "{c}: повреждение ниже {t}°C"),
+    "sens_label": ("{c} becomes sensitive: {d}", "{c} sezgir bo'ladi: {d}", "{c} становится уязвимой: {d}"),
+    "zone_bad": ("Frost came late: damage", "Sovuq kech keldi: zarar", "Мороз пришёл поздно: ущерб"),
+    "zone_ok": ("Frost came early: safe", "Sovuq erta keldi: xavfsiz", "Мороз пришёл рано: безопасно"),
+    "fc_hint": (
+        "Bar: from night low to day high. Dot: night temperature. The coloured zones show where the crop is in danger.",
+        "Ustun: tungi eng past haroratdan kunduzgi eng yuqorigacha. Nuqta: tungi harorat. Rangli zonalar ekin xavf ostida bo'lgan haroratni ko'rsatadi.",
+        "Столбик: от ночного минимума до дневного максимума. Точка: ночная температура. Цветные зоны показывают, где культуре опасно.",
+    ),
+    "why": ("Strengths and weak points", "Kuchli va zaif tomonlar", "Сильные и слабые стороны"),
+    "why_hint": ("Green is good, red is a problem. 100 = perfect.",
+                 "Yashil - yaxshi, qizil - muammo. 100 = a'lo.",
+                 "Зелёный - хорошо, красный - проблема. 100 = отлично."),
+    "no_frost_year": ("no frost", "sovuq yo'q", "без мороза"),
+    "weekdays": (("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+                 ("Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"),
+                 ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")),
+    "months": (("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+               ("yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"),
+               ("янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек")),
     "replay_intro": (
         "Pick a real cold night from the past. We show what the warning would have looked like 3 days before.",
         "O'tmishdagi haqiqiy sovuq tunni tanlang. Ilova 3 kun oldin qanday ogohlantirishini ko'rsatamiz.",
@@ -233,6 +261,15 @@ def cname(key):
     return CROPS[key]["names"][L]
 
 
+def fmt_date(d):
+    """'28 Nov' in the chosen language."""
+    return f"{d.day:02d} {TXT['months'][L][d.month - 1]}"
+
+
+def weekday(d):
+    return TXT["weekdays"][L][d.weekday()]
+
+
 # ----------------------------------------------------------------------------
 # 3. GETTING WEATHER DATA (with a saved-file backup in case the internet fails)
 # ----------------------------------------------------------------------------
@@ -297,7 +334,7 @@ def doy_to_date(doy):
 
 
 def doy_text(doy):
-    return doy_to_date(doy).strftime("%d %b") if doy > 0 else "-"
+    return fmt_date(doy_to_date(doy)) if doy > 0 else "-"
 
 
 def frost_stats(hist, temp, check_md):
@@ -338,7 +375,7 @@ def score_crops(hist, salt_risk):
 def alert_level(fc, crop, force=False):
     """green / yellow / red / off, plus the coldest night in the forecast."""
     low = float(fc.tmin.min())
-    day = fc.loc[fc.tmin.idxmin(), "date"].strftime("%d %b")
+    day = fmt_date(fc.loc[fc.tmin.idxmin(), "date"])
     s, e = crop["sensitive"]
     in_season = force or any(s <= m <= e for m in fc.date.dt.month)
     ft = crop["frost_temp"]
@@ -351,10 +388,21 @@ def alert_level(fc, crop, force=False):
     return "green", low, day
 
 
+LEVEL_ICON = {"green": "✅", "yellow": "⚠️", "red": "❄️", "off": "🌙"}
+
+
 def show_banner(level, low, day, key):
+    """A big coloured status card: the one thing a farmer must see first."""
     c = CROPS[key]
-    msg = f"**{t(level + '_t')}**\n\n" + t(level, m=f"{low:.1f}", d=day, c=cname(key), t=c["frost_temp"])
-    {"green": st.success, "yellow": st.warning, "red": st.error, "off": st.info}[level](msg)
+    msg = t(level, m=f"{low:.1f}", d=day, c=cname(key), t=c["frost_temp"])
+    st.markdown(
+        f"""<div class="pf-status pf-{level}">
+              <div class="pf-status-icon">{LEVEL_ICON[level]}</div>
+              <div><div class="pf-status-title">{escape(t(level + '_t'))}</div>
+                   <div class="pf-status-msg">{escape(msg)}</div></div>
+            </div>""",
+        unsafe_allow_html=True,
+    )
 
 
 def nearest_region(lat, lon):
@@ -367,57 +415,285 @@ def nearest_region(lat, lon):
     return min(REGIONS, key=dist)
 
 
+
+
 # ----------------------------------------------------------------------------
-# 5. CHARTS
+# 5. LOOK AND FEEL: colours, page style, charts
 # ----------------------------------------------------------------------------
-def forecast_chart(fc, ft):
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=fc.date, y=fc.tmax, name="Max", mode="lines+markers", line=dict(color="#e8a33d")))
-    fig.add_trace(go.Scatter(x=fc.date, y=fc.tmin, name="Min", mode="lines+markers", line=dict(color="#3b82c4")))
-    x = [fc.date.min(), fc.date.max()]
-    fig.add_trace(go.Scatter(x=x, y=[ft, ft], name=t("damage_line"), mode="lines",
-                             line=dict(color="#d64545", dash="dash")))
-    fig.add_trace(go.Scatter(x=x, y=[ft + 2, ft + 2], name=t("warn_line"), mode="lines",
-                             line=dict(color="#e8a33d", dash="dot")))
-    fig.update_layout(height=360, margin=dict(l=10, r=10, t=30, b=10), yaxis_title="°C",
-                      legend=dict(orientation="h", y=-0.2), title=t("forecast_title"))
+# One small palette used everywhere, so the same colour always means the same thing:
+# red = frost damage, amber = watch out, green = safe.
+RED, AMBER, GREEN = "#D64545", "#E39B1B", "#2E9D5B"
+INK, MUTED, GRID, BAR = "#1E2A22", "#66736B", "#E3E8E0", "#C9D6E3"
+
+CSS = """
+<style>
+.stApp {
+  background:
+    radial-gradient(1100px 480px at 0% -8%, #D9ECD6 0%, rgba(217,236,214,0) 60%),
+    radial-gradient(900px 420px at 100% 0%, #DCE9F3 0%, rgba(220,233,243,0) 55%),
+    #F3F6F1;
+}
+.block-container { padding-top: 3.6rem; max-width: 1240px; }
+
+.pf-hero {
+  position: relative; overflow: hidden; color: #fff; border-radius: 22px;
+  padding: 26px 30px 22px; margin-bottom: 18px;
+  background: linear-gradient(120deg, #1D5A39 0%, #2E7D4F 55%, #4F9F6B 100%);
+  box-shadow: 0 12px 30px rgba(29, 90, 57, .20);
+}
+.pf-hero::after {
+  content: "❄"; position: absolute; right: 26px; top: -28px;
+  font-size: 160px; opacity: .10; line-height: 1;
+}
+.pf-hero-title { font-size: 2.15rem; font-weight: 800; letter-spacing: -.01em; }
+.pf-hero-sub { opacity: .92; font-size: 1.05rem; margin-top: 4px; max-width: 760px; }
+.pf-chips { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+.pf-chip {
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28);
+  padding: 4px 12px; border-radius: 999px; font-size: .9rem;
+}
+
+.pf-status {
+  display: flex; gap: 16px; align-items: center; padding: 18px 20px;
+  border-radius: 16px; border: 1px solid; margin-bottom: 12px;
+}
+.pf-status-icon { font-size: 2.3rem; line-height: 1; }
+.pf-status-title { font-weight: 800; font-size: 1.25rem; }
+.pf-status-msg { font-size: 1rem; margin-top: 3px; }
+.pf-green  { background: #E6F4EA; border-color: #B7DEC3; color: #17532F; }
+.pf-yellow { background: #FFF4DC; border-color: #F2D38C; color: #6B4A00; }
+.pf-red    { background: #FDE8E8; border-color: #F3B4B4; color: #8A1F1F; }
+.pf-off    { background: #EAF0F7; border-color: #C8D6E8; color: #2A4566; }
+
+.pf-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pf-tile, .pf-night, .pf-crop, [class*="st-key-card"] {
+  background: #fff; border: 1px solid #E3E9E1; border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(20, 40, 30, .07);
+}
+.pf-tile { padding: 14px 16px; }
+.pf-tile-label { color: #66736B; font-size: .85rem; }
+.pf-tile-value { font-size: 1.75rem; font-weight: 800; color: #1E2A22; margin-top: 2px; }
+.pf-tile-sub { color: #66736B; font-size: .85rem; }
+
+.pf-section { font-size: 1.3rem; font-weight: 800; color: #1E2A22; margin: 22px 0 10px; }
+.pf-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+.pf-night { padding: 12px 6px 10px; text-align: center; border-top: 6px solid var(--c); }
+.pf-night .wd { font-weight: 700; color: #1E2A22; }
+.pf-night .dt { color: #66736B; font-size: .8rem; }
+.pf-night .lo { font-size: 1.65rem; font-weight: 800; color: var(--c); margin-top: 6px; }
+.pf-night .hi { color: #66736B; font-size: .85rem; }
+.pf-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: .88rem; color: #66736B; margin: 10px 0 4px; }
+.pf-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+[class*="st-key-card"] { padding: 16px 18px 10px; }
+.pf-crop { padding: 18px 18px 14px; height: 100%; }
+.pf-crop-head { display: flex; align-items: center; gap: 10px; }
+.pf-medal { font-size: 1.7rem; }
+.pf-crop-name { font-size: 1.35rem; font-weight: 800; color: #1E2A22; }
+.pf-score { margin: 8px 0 12px; }
+.pf-score b { font-size: 2.4rem; font-weight: 800; color: #2E7D4F; }
+.pf-score span { color: #66736B; margin-left: 4px; }
+.pf-facts div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0;
+                border-top: 1px dashed #E3E9E1; color: #66736B; font-size: .93rem; }
+.pf-facts b { color: #1E2A22; white-space: nowrap; }
+.pf-f { margin-top: 10px; }
+.pf-f-top { display: flex; justify-content: space-between; font-size: .88rem; color: #66736B; }
+.pf-f-top b { color: #1E2A22; }
+.pf-track { height: 8px; background: #EDF1EB; border-radius: 99px; margin-top: 4px; overflow: hidden; }
+.pf-fill { height: 100%; border-radius: 99px; }
+.pf-note { color: #66736B; font-size: .88rem; }
+
+.stTabs [role="tablist"] {
+  gap: 6px; background: #fff; padding: 6px; border-radius: 14px; border: 1px solid #E3E9E1;
+  box-shadow: 0 1px 3px rgba(20, 40, 30, .07);
+}
+.stTabs [role="tab"] { padding: 8px 18px; border-radius: 10px; height: auto; }
+.stTabs [role="tab"] p { font-size: 1rem; font-weight: 600; }
+.stTabs [role="tab"][aria-selected="true"] { background: #2E7D4F; }
+.stTabs [role="tab"][aria-selected="true"] p { color: #fff; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"],
+.stTabs .react-aria-SelectionIndicator { display: none; }
+
+@media (max-width: 800px) {
+  .pf-strip { grid-template-columns: repeat(4, 1fr); }
+  .pf-tiles { grid-template-columns: 1fr; }
+  .pf-hero-title { font-size: 1.7rem; }
+}
+</style>
+"""
+
+
+def risk_color(temp, ft):
+    """Colour of one night: red = damage, amber = close to damage, green = safe."""
+    if temp <= ft:
+        return RED
+    if temp <= ft + 2:
+        return AMBER
+    return GREEN
+
+
+def score_color(v):
+    return GREEN if v >= 75 else AMBER if v >= 50 else RED
+
+
+def style(fig, height):
+    fig.update_layout(
+        height=height, margin=dict(l=8, r=8, t=16, b=8), showlegend=False,
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Source Sans Pro, sans-serif", size=14, color=INK),
+        hoverlabel=dict(bgcolor="white", font_size=14),
+    )
+    fig.update_xaxes(gridcolor=GRID, zeroline=False, showline=False)
+    fig.update_yaxes(gridcolor=GRID, zeroline=False, showline=False)
     return fig
 
 
-def history_chart(doys, safe_doy, median_doy):
-    d = doys[doys > 0]
-    ys = [pd.Timestamp(doy_to_date(v)) for v in d.values]
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=list(d.index), y=ys, mode="markers", name="Last frost",
-                             marker=dict(size=13, color="#3b82c4"),
-                             hovertemplate="%{x}: %{y|%d %b}<extra></extra>"))
-    if len(d):
-        xs = [int(d.index.min()), int(d.index.max())]
-        for doy, name, color in [(safe_doy, "90%", "#2e9d5b"), (median_doy, "50%", "#8a8a8a")]:
-            y = pd.Timestamp(doy_to_date(doy))
-            fig.add_trace(go.Scatter(x=xs, y=[y, y], mode="lines", name=name, line=dict(color=color, dash="dash")))
-    fig.update_layout(height=340, margin=dict(l=10, r=10, t=30, b=10), title=t("hist_title"),
-                      yaxis=dict(tickformat="%d %b"), xaxis=dict(dtick=1))
-    return fig
+def legend_html():
+    return (f'<div class="pf-legend"><span><i style="background:{GREEN}"></i>{t("lg_safe")}</span>'
+            f'<span><i style="background:{AMBER}"></i>{t("lg_watch")}</span>'
+            f'<span><i style="background:{RED}"></i>{t("lg_danger")}</span></div>')
 
 
-def radar_chart(top):
-    cats = [t("s_frost"), t("s_heat"), t("s_water"), t("s_salt")]
+def night_strip(fc, ft):
+    """Seven small cards, one per night: the 'glance' view of the forecast."""
+    cards = []
+    for _, r in fc.iterrows():
+        c = risk_color(r.tmin, ft)
+        cards.append(f'<div class="pf-night" style="--c:{c}"><div class="wd">{weekday(r.date)}</div>'
+                     f'<div class="dt">{fmt_date(r.date)}</div><div class="lo">{r.tmin:.0f}°</div>'
+                     f'<div class="hi">☀️ {r.tmax:.0f}°</div></div>')
+    return f'<div class="pf-strip">{"".join(cards)}</div>'
+
+
+def forecast_chart(fc, ft, key):
+    """Each day is one bar from the night low to the day high. The night dot is coloured by risk
+    and the red / amber zones show where the crop gets hurt, so no legend is needed."""
+    labels = [f"<b>{weekday(d)}</b><br>{fmt_date(d)}" for d in fc.date]
+    lo = min(float(fc.tmin.min()), ft) - 4
+    hi = float(fc.tmax.max()) + 4
+    colors = [risk_color(v, ft) for v in fc.tmin]
     fig = go.Figure()
-    for _, r in top.iterrows():
-        vals = [r["frost"], r["heat"], r["water"], r["salt"]]
-        fig.add_trace(go.Scatterpolar(r=vals + vals[:1], theta=cats + cats[:1], fill="toself",
-                                      name=cname(r["key"]), opacity=0.55))
-    fig.update_layout(polar=dict(radialaxis=dict(range=[0, 100])), height=380,
-                      margin=dict(l=40, r=40, t=20, b=20), legend=dict(orientation="h", y=-0.1))
-    return fig
+    fig.add_hrect(y0=lo, y1=ft, fillcolor=RED, opacity=0.10, line_width=0, layer="below")
+    fig.add_hrect(y0=ft, y1=ft + 2, fillcolor=AMBER, opacity=0.14, line_width=0, layer="below")
+    fig.add_trace(go.Bar(x=labels, y=fc.tmax - fc.tmin, base=fc.tmin, width=0.36,
+                         marker=dict(color=BAR, cornerradius=10), hoverinfo="skip"))
+    fig.add_trace(go.Scatter(x=labels, y=fc.tmax, mode="text", text=[f"☀️ {v:.0f}°" for v in fc.tmax],
+                             textposition="top center", textfont=dict(color=MUTED, size=13), hoverinfo="skip"))
+    fig.add_trace(go.Scatter(
+        x=labels, y=fc.tmin, mode="markers+text", customdata=fc.tmax,
+        marker=dict(size=20, color=colors, line=dict(color="white", width=3)),
+        text=[f"<b>{v:.1f}°</b>" for v in fc.tmin], textposition="bottom center",
+        textfont=dict(size=15, color=colors),
+        hovertemplate="🌙 %{y:.1f}°C   ☀️ %{customdata:.1f}°C<extra></extra>"))
+    fig.add_hline(y=ft, line=dict(color=RED, width=2),
+                  annotation=dict(text=f"<b>❄ {escape(t('dmg_label', c=cname(key), t=ft))}</b>",
+                                  font=dict(color=RED, size=13), bgcolor="rgba(255,255,255,.85)"),
+                  annotation_position="bottom right")
+    fig.update_yaxes(range=[lo, hi], ticksuffix="°")
+    return style(fig, 400)
+
+
+def doy_ticks(lo, hi):
+    """Month ticks (1st and 15th) between two days of the year, in the chosen language."""
+    vals = []
+    for m in range(1, 13):
+        for d in (1, 15):
+            v = date(2023, m, d).timetuple().tm_yday
+            if lo <= v <= hi:
+                vals.append(v)
+    return vals, [doy_text(v) for v in vals]
+
+
+def history_chart(doys, check_doy, key):
+    """One dot per year. Above the line = frost came when the crop was already sensitive."""
+    had = doys[doys > 0]
+    pts = list(had.values) + [check_doy]
+    lo, hi = min(pts) - 14, max(pts) + 14
+    fig = go.Figure()
+    fig.add_hrect(y0=check_doy, y1=hi, fillcolor=RED, opacity=0.08, line_width=0, layer="below",
+                  annotation=dict(text=f"<b>{t('zone_bad')}</b>", font=dict(color=RED, size=13)),
+                  annotation_position="top left")
+    fig.add_hrect(y0=lo, y1=check_doy, fillcolor=GREEN, opacity=0.08, line_width=0, layer="below",
+                  annotation=dict(text=f"<b>{t('zone_ok')}</b>", font=dict(color=GREEN, size=13)),
+                  annotation_position="bottom left")
+    fig.add_hline(y=check_doy, line=dict(color=INK, width=1.5, dash="dash"),
+                  annotation=dict(text=escape(t("sens_label", c=cname(key), d=doy_text(check_doy))),
+                                  font=dict(color=INK, size=13), bgcolor="rgba(255,255,255,.85)"),
+                  annotation_position="top right")
+    colors = [RED if v > check_doy else GREEN for v in had.values]
+    fig.add_trace(go.Scatter(
+        x=list(had.index), y=list(had.values), mode="markers",
+        marker=dict(size=18, color=colors, line=dict(color="white", width=3)),
+        text=[doy_text(v) for v in had.values], hovertemplate="%{x}: %{text}<extra></extra>"))
+    none = [y for y, v in doys.items() if v == 0]
+    if none:
+        fig.add_trace(go.Scatter(
+            x=none, y=[lo + 4] * len(none), mode="markers",
+            marker=dict(size=14, color="white", line=dict(color=GREEN, width=2)),
+            hovertemplate="%{x}: " + t("no_frost_year") + "<extra></extra>"))
+    vals, txt = doy_ticks(lo, hi)
+    fig.update_yaxes(range=[lo, hi], tickvals=vals, ticktext=txt)
+    fig.update_xaxes(dtick=1, showgrid=False)
+    return style(fig, 380)
+
+
+def ranking_chart(ranked):
+    names = [cname(k) for k in ranked["key"]]
+    colors = [GREEN if i < 3 else "#B9C6BE" for i in range(len(ranked))]
+    fig = go.Figure(go.Bar(
+        x=ranked["final"], y=names, orientation="h", marker=dict(color=colors, cornerradius=8),
+        text=[f"<b>{v:.0f}</b>" for v in ranked["final"]], textposition="outside",
+        textfont=dict(size=14), hovertemplate="%{y}: %{x:.0f}/100<extra></extra>"))
+    fig.update_xaxes(range=[0, 108], showgrid=False, showticklabels=False)
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    return style(fig, 330)
+
+
+def factors_chart(ranked):
+    """A colour table: every crop against every factor. Red cells show the weak points at a glance."""
+    names = [cname(k) for k in ranked["key"]]
+    cols = ["frost", "heat", "water", "salt"]
+    z = ranked[cols].values
+    fig = go.Figure(go.Heatmap(
+        z=z, x=[t("s_frost"), t("s_heat"), t("s_water"), t("s_salt")], y=names,
+        zmin=0, zmax=100, xgap=4, ygap=4, showscale=False,
+        colorscale=[[0, RED], [0.5, AMBER], [0.75, "#9CCB6E"], [1, GREEN]],
+        text=z.round(0).astype(int), texttemplate="<b>%{text}</b>", textfont=dict(color="white", size=14),
+        hovertemplate="%{y} · %{x}: %{z:.0f}/100<extra></extra>"))
+    fig.update_xaxes(side="top", showgrid=False)
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    return style(fig, 330)
+
+
+def crop_card(rank, r):
+    medal = ["🥇", "🥈", "🥉"][rank]
+    n = int(r["income"])
+    stars = f'<span style="color:{AMBER}">{"★" * n}</span><span style="color:#D5DCD3">{"★" * (5 - n)}</span>'
+    bars = "".join(
+        f'<div class="pf-f"><div class="pf-f-top"><span>{t(lbl)}</span><b>{r[col]:.0f}</b></div>'
+        f'<div class="pf-track"><div class="pf-fill" style="width:{r[col]:.0f}%;background:{score_color(r[col])}">'
+        f'</div></div></div>'
+        for lbl, col in [("s_frost", "frost"), ("s_heat", "heat"), ("s_water", "water"), ("s_salt", "salt")])
+    return f"""<div class="pf-crop">
+      <div class="pf-crop-head"><span class="pf-medal">{medal}</span>
+        <span class="pf-crop-name">{escape(cname(r['key']))}</span></div>
+      <div class="pf-score"><b>{r['final']:.0f}</b><span>/ 100 · {t('score')}</span></div>
+      <div class="pf-facts">
+        <div><span>🗓️ {t('plant_after')}</span><b>{doy_text(r['safe_doy'])}</b></div>
+        <div><span>💧 {t('irrigation')}</span><b>{r['irrigation']:,.0f} m³/ha</b></div>
+        <div><span>💰 {t('income')}</span><b>{stars}</b></div>
+      </div>{bars}</div>"""
+
+
+def tile(label, value, sub=""):
+    return (f'<div class="pf-tile"><div class="pf-tile-label">{label}</div>'
+            f'<div class="pf-tile-value">{value}</div><div class="pf-tile-sub">{sub}&nbsp;</div></div>')
 
 
 # ----------------------------------------------------------------------------
 # 6. THE PAGE
 # ----------------------------------------------------------------------------
-st.title("🌱 Plant + Frost")
-st.caption(t("subtitle"))
+st.markdown(CSS, unsafe_allow_html=True)
 
 if "lat" not in st.session_state:
     st.session_state.lat, st.session_state.lon = REGIONS["Fergana"][0], REGIONS["Fergana"][1]
@@ -432,7 +708,7 @@ st.sidebar.header(t("step1"))
 st.sidebar.selectbox(t("pick_region"), list(REGIONS.keys()), index=list(REGIONS.keys()).index("Fergana"),
                      key="region", on_change=on_region_change)
 st.sidebar.header(t("step2"))
-crop_key = st.sidebar.selectbox("", list(CROPS.keys()), index=list(CROPS.keys()).index("apricot"),
+crop_key = st.sidebar.selectbox(t("step2"), list(CROPS.keys()), index=list(CROPS.keys()).index("apricot"),
                                 format_func=cname, label_visibility="collapsed")
 crop = CROPS[crop_key]
 
@@ -440,26 +716,34 @@ lat, lon = round(st.session_state.lat, 3), round(st.session_state.lon, 3)
 region = nearest_region(lat, lon)
 salt_risk = REGIONS[region][2]
 
-left, right = st.columns([1, 1.4])
+st.markdown(
+    f"""<div class="pf-hero"><div class="pf-hero-title">🌱 Plant + Frost</div>
+        <div class="pf-hero-sub">{escape(t('subtitle'))}</div>
+        <div class="pf-chips"><span class="pf-chip">📍 {region} · {lat:.2f}, {lon:.2f}</span>
+        <span class="pf-chip">🌿 {escape(cname(crop_key))}</span></div></div>""",
+    unsafe_allow_html=True,
+)
+
+left, right = st.columns([1, 1.4], gap="medium")
 
 with left:
-    st.markdown(f"**📍 {lat:.3f}, {lon:.3f}**")
-    if HAS_MAP:
-        st.caption(t("map_hint"))
-        m = folium.Map(location=[lat, lon], zoom_start=6, tiles="OpenStreetMap")
-        folium.Marker([lat, lon]).add_to(m)
-        try:
-            out = st_folium(m, height=300, use_container_width=True, returned_objects=["last_clicked"])
-        except TypeError:
-            out = st_folium(m, height=300, width=420, returned_objects=["last_clicked"])
-        click = (out or {}).get("last_clicked")
-        if click and (click["lat"], click["lng"]) != st.session_state.get("last_click"):
-            st.session_state.last_click = (click["lat"], click["lng"])
-            st.session_state.lat, st.session_state.lon = click["lat"], click["lng"]
-            st.rerun()
-    else:
-        st.map(pd.DataFrame({"lat": [lat], "lon": [lon]}), height=300)
-    st.caption(t("region_note", r=region))
+    with st.container(key="card_map"):
+        if HAS_MAP:
+            st.caption("🗺️ " + t("map_hint"))
+            m = folium.Map(location=[lat, lon], zoom_start=6, tiles="OpenStreetMap")
+            folium.Marker([lat, lon], icon=folium.Icon(color="green", icon="leaf")).add_to(m)
+            try:
+                out = st_folium(m, height=270, use_container_width=True, returned_objects=["last_clicked"])
+            except TypeError:
+                out = st_folium(m, height=270, width=420, returned_objects=["last_clicked"])
+            click = (out or {}).get("last_clicked")
+            if click and (click["lat"], click["lng"]) != st.session_state.get("last_click"):
+                st.session_state.last_click = (click["lat"], click["lng"])
+                st.session_state.lat, st.session_state.lon = click["lat"], click["lng"]
+                st.rerun()
+        else:
+            st.map(pd.DataFrame({"lat": [lat], "lon": [lon]}), height=270)
+        st.caption(t("region_note", r=region))
     if not (37 <= lat <= 46 and 55 <= lon <= 74):
         st.warning(t("outside"))
 
@@ -471,54 +755,61 @@ except Exception:
     st.error(t("api_error"))
     st.stop()
 
-if off1 or off2:
-    st.warning(t("offline"))
-
 level, low, day = alert_level(fc, crop)
 doys, safe_doy, median_doy, risk = frost_stats(hist, crop["frost_temp"], crop["check"])
+check_doy = date(2023, *crop["check"]).timetuple().tm_yday
 
 with right:
     show_banner(level, low, day, crop_key)
-    c1, c2, c3 = st.columns(3)
-    c1.metric(t("m1"), f"{low:.1f}°C", day)
-    c2.metric(t("m2"), doy_text(median_doy))
     n_years = len(doys)
-    c3.metric(t("m3"), f"{int(round(risk * n_years))} / {n_years}")
+    st.markdown(
+        '<div class="pf-tiles">'
+        + tile(t("m1"), f"{low:.1f}°C", f"🌙 {day}")
+        + tile(t("m2"), doy_text(median_doy))
+        + tile(t("m3"), f"{int(round(risk * n_years))} / {n_years}")
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+    if off1 or off2:
+        st.caption("⚠️ " + t("offline"))
+
+st.markdown(f'<div class="pf-section">{escape(t("strip_title", c=cname(crop_key)))}</div>',
+            unsafe_allow_html=True)
+st.markdown(night_strip(fc, crop["frost_temp"]) + legend_html(), unsafe_allow_html=True)
+st.write("")
 
 tab1, tab2, tab3, tab4 = st.tabs([t("tab1"), t("tab2"), t("tab3"), t("tab4")])
 
 # ---- Tab 1: what to plant
 with tab1:
     ranked, july_max, rain = score_crops(hist, salt_risk)
-    st.subheader(t("top3"))
+    st.markdown(f'<div class="pf-section">{t("top3")}</div>', unsafe_allow_html=True)
     cols = st.columns(3)
-    for col, (_, r) in zip(cols, ranked.head(3).iterrows()):
-        with col.container(border=True):
-            st.markdown(f"### {cname(r['key'])}")
-            st.metric(t("score"), f"{r['final']:.0f} / 100")
-            st.markdown(f"**{t('plant_after')}:** {doy_text(r['safe_doy'])}")
-            st.markdown(f"**{t('irrigation')}:** {r['irrigation']:,.0f} m³/ha")
-            st.markdown(f"**{t('income')}:** {'★' * int(r['income'])}{'☆' * (5 - int(r['income']))}")
-            for label, val in [("s_frost", r["frost"]), ("s_heat", r["heat"]),
-                               ("s_water", r["water"]), ("s_salt", r["salt"])]:
-                st.progress(int(val), text=f"{t(label)}: {val:.0f}")
-    a, b = st.columns(2)
-    with a:
-        st.subheader(t("radar"))
-        st.plotly_chart(radar_chart(ranked.head(3)), width="stretch")
-    with b:
-        st.subheader(t("all_crops"))
-        bar = ranked.assign(name=[cname(k) for k in ranked["key"]])
-        fig = px.bar(bar.iloc[::-1], x="final", y="name", orientation="h", range_x=[0, 100],
-                     color="final", color_continuous_scale="RdYlGn", labels={"final": t("score"), "name": ""})
-        fig.update_layout(height=380, coloraxis_showscale=False, margin=dict(l=10, r=10, t=20, b=10))
-        st.plotly_chart(fig, width="stretch")
+    for i, (col, (_, r)) in enumerate(zip(cols, ranked.head(3).iterrows())):
+        col.markdown(crop_card(i, r), unsafe_allow_html=True)
+    st.write("")
+    a, b = st.columns(2, gap="medium")
+    with a, st.container(key="card_rank"):
+        st.markdown(f"**{t('all_crops')}**")
+        st.plotly_chart(ranking_chart(ranked), width="stretch", config={"displayModeBar": False})
+    with b, st.container(key="card_why"):
+        st.markdown(f"**{t('why')}**")
+        st.plotly_chart(factors_chart(ranked), width="stretch", config={"displayModeBar": False})
+        st.caption(t("why_hint"))
 
 # ---- Tab 2: frost risk
 with tab2:
-    st.plotly_chart(forecast_chart(fc, crop["frost_temp"]), width="stretch")
-    st.plotly_chart(history_chart(doys, safe_doy, median_doy), width="stretch")
-    st.caption(t("hist_hint"))
+    with st.container(key="card_fc"):
+        st.markdown(f"**{t('forecast_title')}**")
+        st.plotly_chart(forecast_chart(fc, crop["frost_temp"], crop_key), width="stretch",
+                        config={"displayModeBar": False})
+        st.caption(t("fc_hint"))
+    st.write("")
+    with st.container(key="card_hist"):
+        st.markdown(f"**{t('hist_title')}**")
+        st.plotly_chart(history_chart(doys, check_doy, crop_key), width="stretch",
+                        config={"displayModeBar": False})
+        st.caption(t("hist_hint"))
 
 # ---- Tab 3: replay a real frost (your demo moment)
 with tab3:
@@ -533,20 +824,22 @@ with tab3:
     if not events:
         st.info(t("replay_none"))
     else:
-        labels = {f"{d:%d %b %Y}: {v:.1f}°C": d for d, v in events}
+        labels = {f"{fmt_date(d)} {d.year}: {v:.1f}°C": d for d, v in events}
         pick = st.selectbox(t("replay_pick"), list(labels.keys()))
         night = labels[pick]
         window = hist[(hist.date >= night - timedelta(days=2)) & (hist.date <= night + timedelta(days=4))]
         lvl, lo, dy = alert_level(window, crop, force=True)
         st.markdown(f"**{t('replay_warning')}**")
         show_banner(lvl, lo, dy, crop_key)
-        st.plotly_chart(forecast_chart(window, crop["frost_temp"]), width="stretch")
-        st.caption(t("replay_note"))
+        st.markdown(night_strip(window, crop["frost_temp"]), unsafe_allow_html=True)
+        st.write("")
+        with st.container(key="card_replay"):
+            st.plotly_chart(forecast_chart(window, crop["frost_temp"], crop_key), width="stretch",
+                            config={"displayModeBar": False})
+            st.caption(t("replay_note"))
 
 # ---- Tab 4: how it works
 with tab4:
-    st.markdown(t("how"))
-    st.caption(f"July daytime max (avg): {july_max:.1f}°C  |  Apr-Sep rain (avg): {rain:.0f} mm")
-
-
-
+    with st.container(key="card_how"):
+        st.markdown(t("how"))
+        st.caption(f"July daytime max (avg): {july_max:.1f}°C  |  Apr-Sep rain (avg): {rain:.0f} mm")
