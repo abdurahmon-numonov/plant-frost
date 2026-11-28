@@ -70,8 +70,7 @@ h3 {{ font-size: 1.35rem; }}
 .hero {{ position: relative; overflow: hidden; border-radius: 26px; color: #F7F3EA; min-height: 540px;
         display: flex; align-items: flex-end; padding: clamp(28px, 5vw, 56px); background: var(--forest);
         background-size: cover; background-position: center; }}
-.hero::before {{ content: ""; position: absolute; inset: 0;
-        background: linear-gradient(180deg, rgba(14,28,20,.25) 0%, rgba(14,28,20,.62) 70%, rgba(14,28,20,.82) 100%); }}
+.hero::before {{ content: ""; position: absolute; inset: 0; background: rgba(12, 25, 16, 0.48); }}
 .hero-inner {{ position: relative; max-width: 780px; }}
 .hero .eyebrow {{ color: var(--lime); }}
 .hero h1 {{ color: #F7F3EA; font-size: clamp(2.6rem, 6vw, 4.6rem); margin: .3rem 0 .6rem; }}
@@ -149,7 +148,7 @@ h3 {{ font-size: 1.35rem; }}
 label, .stSelectbox label, .stNumberInput label, .stRadio label {{ font-weight: 600 !important; }}
 
 @media (max-width: 800px) {{
-  .hero {{ min-height: 460px; }}
+  .hero {{ min-height: 460px; background-position: 62% center; }}
   .block-container {{ padding-left: 16px; padding-right: 16px; }}
 }}
 </style>
