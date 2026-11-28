@@ -61,7 +61,7 @@ def _photo_css():
 
 def _full_band_css(key, cta_key, photo_var, min_h, pos):
     """A full-width band (photo + dark tint) that starts at the left edge of the window."""
-    lime, forest, off = "#A9D94B", "#0C1910", "#F7F3EA"
+    forest, off = "#0C1910", "#F7F3EA"
     return (
         f"<style>"
         f".st-key-{key} {{ position: relative; isolation: isolate; min-height: {min_h}; display: flex;"
@@ -72,10 +72,6 @@ def _full_band_css(key, cta_key, photo_var, min_h, pos):
         f".st-key-{key}::after {{ content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw;"
         f" background: rgba(12,25,16,.5); z-index: -1; }}"
         f".st-key-{key} h1, .st-key-{key} h2, .st-key-{key} p, .st-key-{key} .eyebrow {{ color: {off}; }}"
-        f".st-key-{cta_key} a {{ background: {lime} !important; color: {forest} !important; border-radius: 999px;"
-        f" padding: 12px 24px; font-weight: 700; text-decoration: none; border: 0; transition: transform .2s ease, filter .2s ease; }}"
-        f".st-key-{cta_key} a p {{ color: {forest} !important; margin: 0; }}"
-        f".st-key-{cta_key} a:hover {{ transform: translateY(-1px); filter: brightness(1.06); }}"
         f"@media (max-width: 800px) {{ .st-key-{key} {{ min-height: 78vh; padding: 96px 0 48px; }} }}"
         f"</style>")
 
@@ -110,13 +106,6 @@ def render():
 
     # ---- 1. Hero: the only place with the full-width photo
     st.markdown(_photo_css() + _hero_css(), unsafe_allow_html=True)
-    st.markdown(
-        '<style>'
-        ".st-key-hero_link a { color: #F7F3EA !important; font-weight: 600; text-decoration: none;"
-        " border-bottom: 1px solid rgba(247,243,234,.55); padding-bottom: 2px; }"
-        ".st-key-hero_link a p { color: #F7F3EA !important; margin: 0; }"
-        ".st-key-hero_link a:hover { color: #A9D94B !important; border-color: #A9D94B; }"
-        "</style>", unsafe_allow_html=True)
     with st.container(key="hero_full"):
         st.markdown(
             f'<div class="eyebrow">Plant + Frost · {t("brand_sub")}</div>'
@@ -140,7 +129,7 @@ def render():
             cols = st.columns(2, gap="large")
             for col, (cls, title_key, body_key) in zip(cols, row):
                 with col:
-                    st.markdown(f'<div class="{cls}" style="height:230px;border-radius:14px"></div>',
+                    st.markdown(f'<div class="{cls}" style="height:230px;border-radius:6px"></div>',
                                 unsafe_allow_html=True)
                     st.markdown(f'<div style="margin-bottom:40px"><h3 style="margin:18px 0 6px">{t(title_key)}</h3>'
                                 f'<p class="lead" style="margin:0">{t(body_key)}</p></div>', unsafe_allow_html=True)
@@ -154,7 +143,7 @@ def render():
         for i, (col, k) in enumerate(zip(cols, ["st1", "st2", "st3", "st4"]), start=1):
             with col:
                 st.markdown(f'<div style="border-top:2px solid #0C1910;padding-top:16px">'
-                            f'<div style="font-family:Manrope,Fraunces,serif;font-size:2rem;font-weight:700;color:#3E5A2E">0{i}</div>'
+                            f'<div style="font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:2rem;font-weight:700;color:#3E5A2E">0{i}</div>'
                             f'<h3 style="font-size:1.1rem;margin:8px 0 6px">{t(k + "_t")}</h3>'
                             f'<p class="lead" style="font-size:.95rem;margin:0">{t(k + "_b")}</p></div>',
                             unsafe_allow_html=True)

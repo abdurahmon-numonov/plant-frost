@@ -34,17 +34,19 @@ RISK_KEY = {"low": "r_low", "moderate": "r_mod", "high": "r_high", "critical": "
 
 CSS = f"""
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap");
 :root {{ --forest:{C['forest']}; --olive:{C['olive']}; --off:{C['off']}; --beige:{C['beige']};
         --ink:{C['ink']}; --muted:{C['muted']}; --lime:{C['lime']}; --line:{C['line']}; }}
 html, body, .stApp {{ font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink); }}
 .stApp {{ background: var(--off); }}
 .block-container {{ max-width: 1200px; padding-top: 1.2rem; padding-bottom: 2rem; }}
 .stDeployButton {{ display: none; }}
-h1, h2, h3, .serif {{ font-family: "Fraunces", Georgia, serif; letter-spacing: -0.01em; color: var(--ink); }}
+h1, h2, h3, .serif {{ font-family: "Plus Jakarta Sans", Inter, sans-serif; letter-spacing: -0.01em; color: var(--ink); }}
 h1 {{ font-size: clamp(2.2rem, 4.2vw, 3.4rem); line-height: 1.08; text-wrap: balance; }}
 h2 {{ font-size: clamp(1.7rem, 2.8vw, 2.4rem); line-height: 1.15; text-wrap: balance; }}
-h3 {{ font-size: 1.35rem; }}
+h1, h2, h3 {{ font-family: "Plus Jakarta Sans", Inter, sans-serif !important; }}
+h1, h2 {{ font-weight: 800 !important; }}
+h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 
 /* ---------- site-wide smooth transitions */
 @keyframes pageIn {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
@@ -75,21 +77,20 @@ h3 {{ font-size: 1.35rem; }}
 .hero .eyebrow {{ color: var(--lime); }}
 .hero h1 {{ color: #F7F3EA; font-size: clamp(2.6rem, 6vw, 4.6rem); margin: .3rem 0 .6rem; }}
 .hero p {{ color: rgba(247,243,234,.9); font-size: 1.12rem; max-width: 620px; margin: 0 0 1.4rem; }}
-.eyebrow {{ font-size: .78rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--olive); }}
+.eyebrow {{ font-size: .78rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--olive); }}
 .lead {{ font-size: 1.08rem; color: var(--muted); max-width: 68ch; margin: .4rem 0 0; }}
 .note {{ font-size: .86rem; color: var(--muted); }}
 .card-tile {{ background: #FFFDF8; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; height: 100%; }}
 
-/* ---------- top navigation: centred, simple text links with an underline for the current page */
+/* ---------- top navigation (design guide): uppercase, bold, 1px letter spacing, navy ink; current page underlined */
 [data-testid="stHeader"] {{ position: relative; }}
-[data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 260px); }}
-[data-testid="stTopNav"] {{ justify-content: center !important; gap: 26px; }}
-[data-testid="stTopNavLink"] {{ color: {C['ink']} !important; font-weight: 500; font-size: .95rem; text-decoration: none;
-  padding: 6px 0; border-bottom: 2px solid transparent; background: none !important; white-space: nowrap;
+[data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 170px); justify-content: center !important; gap: 14px; }}
+[data-testid="stTopNavLink"] {{ color: #102039 !important; font-family: "Inter", sans-serif; font-weight: 700; font-size: .7rem; text-transform: uppercase;
+  letter-spacing: 1px; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; background: none !important; white-space: nowrap;
   transition: color .25s ease, border-color .25s ease; }}
-[data-testid="stTopNavLink"] p {{ color: inherit !important; margin: 0; }}
-[data-testid="stTopNavLink"]:hover {{ color: {C['forest']} !important; border-bottom-color: {C['lime']}; }}
-[data-testid="stTopNavLink"][aria-current="page"] {{ color: {C['forest']} !important; font-weight: 700; border-bottom-color: {C['forest']}; }}
+[data-testid="stTopNavLink"] p {{ color: inherit !important; margin: 0; font-weight: 700; }}
+[data-testid="stTopNavLink"]:hover {{ color: #064675 !important; border-bottom-color: #064675; }}
+[data-testid="stTopNavLink"][aria-current="page"] {{ color: #064675 !important; border-bottom-color: #064675; }}
 
 /* ---------- language switch: plain words, the chosen one underlined */
 .st-key-lang_pick [data-baseweb="radio"] > div:first-child {{ display: none; }}
@@ -104,32 +105,37 @@ html.js-reveal [class*="st-key-rv_"]:not(.in-view) {{ opacity: 0; transform: tra
 @media (prefers-reduced-motion: reduce) {{ [class*="st-key-rv_"] {{ transition: none !important; transform: none !important; opacity: 1 !important; }} }}
 
 /* ---------- navigation buttons (st.page_link inside keyed containers) */
-.cta a {{ border-radius: 999px; padding: .72rem 1.25rem; font-weight: 600; text-decoration: none; transition: transform .2s ease, background .2s ease; }}
-.cta a, .cta a * {{ color: inherit; }}
-[class*="st-key-cta_primary"] a, [class*="st-key-cta_nav"] a {{ background: var(--forest); color: #F7F3EA !important; border: 1px solid var(--forest); }}
-[class*="st-key-cta_primary"] a *, [class*="st-key-cta_nav"] a * {{ color: #F7F3EA !important; }}
-[class*="st-key-cta_primary"] a:hover, [class*="st-key-cta_nav"] a:hover {{ background: var(--lime); border-color: var(--lime); transform: translateY(-1px); }}
-[class*="st-key-cta_primary"] a:hover *, [class*="st-key-cta_nav"] a:hover * {{ color: #1E2A12 !important; }}
-[class*="st-key-cta_ghost"] a {{ background: transparent; border: 1px solid var(--forest); }}
-[class*="st-key-cta_ghost"] a * {{ color: var(--forest) !important; }}
-[class*="st-key-cta_ghost"] a:hover {{ background: var(--beige); }}
-.cta-spacer {{ height: 14px; }}
-.st-key-cta_primary a, .st-key-cta_ghost a, .st-key-cta_nav a {{ transition: transform .2s ease, filter .2s ease; }}
+/* ---------- buttons (design guide): primary solid navy, secondary white with a navy-ink text and light border */
+[class*="st-key-cta_primary"] a, [class*="st-key-cta_nav"] a, [class*="st-key-hero_cta"] a, [class*="st-key-final_cta"] a {{
+  display: inline-flex; align-items: center; justify-content: center; min-width: 200px; box-sizing: border-box;
+  background: #064675 !important; color: #FFFFFF !important; border: 1px solid #064675; border-radius: 4px;
+  padding: 12px 24px; font-family: "Inter", sans-serif; font-weight: 600; font-size: .95rem; text-decoration: none;
+  transition: background-color .25s ease, border-color .25s ease, transform .2s ease; }}
+[class*="st-key-cta_primary"] a *, [class*="st-key-cta_nav"] a *, [class*="st-key-hero_cta"] a *, [class*="st-key-final_cta"] a * {{ color: #FFFFFF !important; margin: 0; }}
+[class*="st-key-cta_primary"] a:hover, [class*="st-key-cta_nav"] a:hover, [class*="st-key-hero_cta"] a:hover, [class*="st-key-final_cta"] a:hover {{
+  background: #053A5E !important; border-color: #053A5E; transform: translateY(-1px); }}
+[class*="st-key-cta_ghost"] a, [class*="st-key-hero_link"] a {{
+  display: inline-flex; align-items: center; justify-content: center; min-width: 200px; box-sizing: border-box;
+  background: #FFFFFF !important; color: #102039 !important; border: 1px solid #D5DFE8; border-radius: 4px;
+  padding: 12px 24px; font-family: "Inter", sans-serif; font-weight: 600; font-size: .95rem; text-decoration: none;
+  transition: border-color .25s ease, transform .2s ease; }}
+[class*="st-key-cta_ghost"] a *, [class*="st-key-hero_link"] a * {{ color: #102039 !important; margin: 0; }}
+[class*="st-key-cta_ghost"] a:hover, [class*="st-key-hero_link"] a:hover {{ border-color: #102039; transform: translateY(-1px); }}
 .cta-row {{ display: flex; gap: 12px; flex-wrap: wrap; }}
 
 /* ---------- section scaffolding and cards */
 .section {{ padding: clamp(40px, 6vw, 72px) 0 8px; }}
 [class*="st-key-card"] {{ background: #FFFDF8 !important; border: 1px solid var(--line) !important; border-radius: 18px !important;
-        box-shadow: 0 1px 2px rgba(40,40,20,.05); transition: transform .35s ease, box-shadow .35s ease; }}
-[class*="st-key-card"]:hover {{ transform: translateY(-3px); box-shadow: 0 14px 30px rgba(40,40,20,.10); }}
-.photo {{ border-radius: 18px; min-height: 220px; background-size: cover; background-position: center;
+        transition: transform .35s ease; }}
+[class*="st-key-card"]:hover {{ transform: translateY(-2px); }}
+.photo {{ border-radius: 6px; min-height: 220px; background-size: cover; background-position: center;
         background-color: var(--forest2); position: relative; overflow: hidden; }}
 .photo::after {{ content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(14,28,20,.55)); }}
 .photo span {{ position: absolute; left: 16px; bottom: 14px; z-index: 1; color: #F7F3EA; font-weight: 600; font-size: .95rem; }}
-.stat {{ font-family: "Fraunces", Georgia, serif; font-size: 2.6rem; font-weight: 700; color: var(--forest); line-height: 1; }}
+.stat {{ font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 2.6rem; font-weight: 700; color: var(--forest); line-height: 1; }}
 .stat-label {{ color: var(--muted); font-size: .92rem; margin-top: .4rem; }}
 .step {{ padding: 22px 22px 20px; height: 100%; }}
-.step .num {{ font-family: "Fraunces", serif; font-size: 2.2rem; color: var(--olive); font-weight: 500; }}
+.step .num {{ font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 2.2rem; color: var(--olive); font-weight: 500; }}
 .step h3 {{ font-size: 1.15rem; margin: .35rem 0 .4rem; }}
 .step p {{ color: var(--muted); font-size: .95rem; margin: 0; }}
 .chip {{ display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
@@ -138,7 +144,7 @@ html.js-reveal [class*="st-key-rv_"]:not(.in-view) {{ opacity: 0; transform: tra
 .level-fill {{ height: 100%; border-radius: 99px; background: var(--c); }}
 .banner {{ border-radius: 18px; padding: 18px 20px; display: flex; gap: 16px; align-items: center; border: 1px solid; }}
 .banner .icon {{ font-size: 2.2rem; line-height: 1; }}
-.banner .t {{ font-family: "Fraunces", serif; font-weight: 700; font-size: 1.3rem; }}
+.banner .t {{ font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 700; font-size: 1.3rem; }}
 .banner .m {{ margin-top: 2px; font-size: .98rem; }}
 .b-green {{ background: #EAF0E2; border-color: #C5D6B2; color: #2F4A22; }}
 .b-yellow {{ background: #FBF0D9; border-color: #E9D09A; color: #5C420C; }}
@@ -146,7 +152,7 @@ html.js-reveal [class*="st-key-rv_"]:not(.in-view) {{ opacity: 0; transform: tra
 .b-off {{ background: #ECEFF1; border-color: #CFD8DC; color: #35434B; }}
 .demo {{ display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
         padding: .2rem .55rem; border-radius: 6px; background: #E9DFC9; color: #5C4A1C; margin-left: 8px; vertical-align: 3px; }}
-.crop-name {{ font-family: "Fraunces", serif; font-size: 1.4rem; font-weight: 700; }}
+.crop-name {{ font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 1.4rem; font-weight: 700; }}
 .facts div {{ display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--line);
         color: var(--muted); font-size: .92rem; }}
 .facts b {{ color: var(--ink); text-align: right; }}
@@ -235,7 +241,7 @@ def circle(score, size=104, stroke=9):
             f'stroke-linecap="round" stroke-dasharray="{circ:.1f}" stroke-dashoffset="{off:.1f}" '
             f'transform="rotate(-90 {cx} {cx})"/>'
             f'<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="{size*0.24:.0f}" '
-            f'font-weight="700" font-family="Fraunces, Georgia, serif" fill="{C["ink"]}">{score:.0f}</text></svg>')
+            f'font-weight="700" font-family="Plus Jakarta Sans, Inter, sans-serif" fill="{C["ink"]}">{score:.0f}</text></svg>')
 
 
 def risk_chip(level):

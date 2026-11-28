@@ -11,18 +11,31 @@ CSS in `views/satellite.py` (`DARK_CSS`). All rules below are written for this s
 If the target project is another repo (for example `Wordzone`), it must be audited first.
 This audit has not been done for that repo yet.
 
-## 1. Fonts
+## 1. Fonts (updated from the design guide)
 
-| Role    | Font                 | Status                                                        |
-|---------|----------------------|---------------------------------------------------------------|
-| Display | Fraunces             | In use (headings, big numbers)                                |
-| Body    | Source Sans 3        | **Proposed.** Replaces Inter, which is currently used          |
-| Mono    | IBM Plex Mono        | **Proposed.** For coordinates, dates, IDs and table numbers    |
+| Role           | Font                 | Weight / style                                    |
+|----------------|----------------------|---------------------------------------------------|
+| Main headings  | Plus Jakarta Sans    | ExtraBold 800                                     |
+| Sub-headings   | Plus Jakarta Sans    | Bold 700                                          |
+| Body text      | Inter                | Regular 400                                       |
+| Navigation     | Inter                | Bold 700, UPPERCASE, 1px letter spacing           |
+| Buttons        | Inter                | SemiBold 600                                      |
+| Small labels   | Inter                | Medium 500                                        |
+| Numbers, IDs   | IBM Plex Mono        | Regular 400 (optional)                            |
 
 Load fonts from Google Fonts only, in the `@import` at the top of `CSS` in `ui.py`.
+Generic fonts (Arial, Roboto, Open Sans, system-ui, Segoe UI) are never a primary font.
+Fraunces, Manrope and Source Sans are no longer used.
 
-**Never use these as a primary font:** Inter, Roboto, Open Sans, Arial, system-ui, Segoe UI,
-Helvetica, Verdana. A generic font may appear only as the last item of a fallback stack.
+## 1a. Buttons and navigation (from the design guide)
+
+- **Primary:** solid navy `#064675`, white SemiBold text, rectangle with 4px corners, min width 200px,
+  padding 12px 24px. Hover: `#053A5E`. This is the main action (for example "Explore Your Region").
+- **Secondary:** white background, text `#102039`, 1px border `#D5DFE8`, same size as primary.
+  Hover: border `#102039`. For the second action (for example "Discover How It Works").
+- **Navigation:** uppercase, Inter Bold, 1px letter spacing, text `#102039`. The current page is
+  underlined in `#064675`. Hover changes the colour with a short transition.
+- Avoid large corner radii, gradients, shadows and playful elements.
 
 ## 2. Colour
 
@@ -109,6 +122,9 @@ All visible text goes through `from i18n import t`. Do not hardcode strings in v
 3. 3x size steps give 12 → 36 → 108 px. Use this only for the hero, with a smaller body scale?
 4. The satellite dashboard is dark navy. Keep a second palette for that page, or move it to the
    forest palette?
+
+5. Dominant colour: the design guide uses navy `#064675` for buttons, while the hero photo and the
+   FarmLab reference use dark green. Which one is the dominant colour of the whole site?
 
 ## 10. Process
 

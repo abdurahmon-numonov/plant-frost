@@ -44,7 +44,7 @@ DARK_CSS = """
 .st-key-sat_root h1, .st-key-sat_root h2, .st-key-sat_root h3, .st-key-sat_root h4 { color: #F2F6FC; letter-spacing: -0.01em; }
 .st-key-sat_root p, .st-key-sat_root span, .st-key-sat_root label, .st-key-sat_root li, .st-key-sat_root small { color: #C5D3E6; }
 .st-key-sat_root .sat-muted { color: #8EA2BF; font-size: .86rem; }
-.st-key-sat_root .sat-big { font-family: "Fraunces", Georgia, serif; font-size: 2.2rem; font-weight: 700; color: #F2F6FC; line-height: 1.05; }
+.st-key-sat_root .sat-big { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 2.2rem; font-weight: 700; color: #F2F6FC; line-height: 1.05; }
 [class*="st-key-sat_card"] { background: #0E1B2E !important; border: 1px solid #1F3558 !important; border-radius: 16px !important; padding: 14px 16px !important;
   transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease; animation: satRise .6s cubic-bezier(.2,.7,.2,1) both; }
 [class*="st-key-sat_card"]:hover { border-color: #2E4B7A !important; box-shadow: 0 12px 28px rgba(0,0,0,.35); transform: translateY(-2px); }
@@ -133,7 +133,7 @@ def _ring(value, size=132):
             f'stroke-dasharray="{circ:.1f}" stroke-dashoffset="{circ * (1 - frac):.1f}" transform="rotate(-90 {c} {c})" '
             f'style="transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)"/>'
             f'<text x="50%" y="46%" text-anchor="middle" font-size="24" font-weight="700" fill="#F2F6FC" '
-            f'font-family="Fraunces, Georgia, serif">{v:.2f}</text>'
+            f'font-family="Plus Jakarta Sans, Inter, sans-serif">{v:.2f}</text>'
             f'<text x="50%" y="62%" text-anchor="middle" font-size="11" fill="#8EA2BF">NDVI</text></svg>')
 
 
