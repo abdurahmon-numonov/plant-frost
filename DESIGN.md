@@ -29,12 +29,12 @@ Fraunces, Manrope and Source Sans are no longer used.
 
 ## 1a. Buttons and navigation (from the design guide)
 
-- **Primary:** solid navy `#064675`, white SemiBold text, rectangle with 4px corners, min width 200px,
-  padding 12px 24px. Hover: `#053A5E`. This is the main action (for example "Explore Your Region").
-- **Secondary:** white background, text `#102039`, 1px border `#D5DFE8`, same size as primary.
-  Hover: border `#102039`. For the second action (for example "Discover How It Works").
-- **Navigation:** uppercase, Inter Bold, 1px letter spacing, text `#102039`. The current page is
-  underlined in `#064675`. Hover changes the colour with a short transition.
+- **Primary:** solid green `#1F5135`, white SemiBold text, rectangle with 4px corners, min width 200px,
+  padding 12px 24px. Hover: `#173F29`. This is the main action (for example "Explore Your Region").
+- **Secondary:** white background, text `#1E3A2C`, 1px border `#D5DFE8`, same size as primary.
+  Hover: border `#1E3A2C`. For the second action (for example "Discover How It Works").
+- **Navigation:** uppercase, Inter Bold, 1px letter spacing, text `#1E3A2C`. The current page is
+  underlined in `#1F5135`. Hover changes the colour with a short transition.
 - Avoid large corner radii, gradients, shadows and playful elements.
 
 ## 2. Colour
@@ -123,8 +123,9 @@ All visible text goes through `from i18n import t`. Do not hardcode strings in v
 4. The satellite dashboard is dark navy. Keep a second palette for that page, or move it to the
    forest palette?
 
-5. Dominant colour: the design guide uses navy `#064675` for buttons, while the hero photo and the
-   FarmLab reference use dark green. Which one is the dominant colour of the whole site?
+5. Dominant colour: decided. The dominant colour is green. Buttons, active navigation and the
+   main accent use `#1F5135` (hover `#173F29`). Text on light surfaces uses `#1E3A2C`.
+   The photo overlay and the dark hero use `#0C1910`. Lime `#A9D94B` is not used on buttons any more.
 
 ## 10. Process
 

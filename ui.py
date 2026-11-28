@@ -85,12 +85,12 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 /* ---------- top navigation (design guide): uppercase, bold, 1px letter spacing, navy ink; current page underlined */
 [data-testid="stHeader"] {{ position: relative; }}
 [data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 170px); justify-content: center !important; gap: 14px; }}
-[data-testid="stTopNavLink"] {{ color: #102039 !important; font-family: "Inter", sans-serif; font-weight: 700; font-size: .7rem; text-transform: uppercase;
+[data-testid="stTopNavLink"] {{ color: #1E3A2C !important; font-family: "Inter", sans-serif; font-weight: 700; font-size: .7rem; text-transform: uppercase;
   letter-spacing: 1px; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; background: none !important; white-space: nowrap;
   transition: color .25s ease, border-color .25s ease; }}
 [data-testid="stTopNavLink"] p {{ color: inherit !important; margin: 0; font-weight: 700; }}
-[data-testid="stTopNavLink"]:hover {{ color: #064675 !important; border-bottom-color: #064675; }}
-[data-testid="stTopNavLink"][aria-current="page"] {{ color: #064675 !important; border-bottom-color: #064675; }}
+[data-testid="stTopNavLink"]:hover {{ color: #1F5135 !important; border-bottom-color: #1F5135; }}
+[data-testid="stTopNavLink"][aria-current="page"] {{ color: #1F5135 !important; border-bottom-color: #1F5135; }}
 
 /* ---------- language switch: plain words, the chosen one underlined */
 .st-key-lang_pick [data-baseweb="radio"] > div:first-child {{ display: none; }}
@@ -108,19 +108,19 @@ html.js-reveal [class*="st-key-rv_"]:not(.in-view) {{ opacity: 0; transform: tra
 /* ---------- buttons (design guide): primary solid navy, secondary white with a navy-ink text and light border */
 [class*="st-key-cta_primary"] a, [class*="st-key-cta_nav"] a, [class*="st-key-hero_cta"] a, [class*="st-key-final_cta"] a {{
   display: inline-flex; align-items: center; justify-content: center; min-width: 200px; box-sizing: border-box;
-  background: #064675 !important; color: #FFFFFF !important; border: 1px solid #064675; border-radius: 4px;
+  background: #1F5135 !important; color: #FFFFFF !important; border: 1px solid #1F5135; border-radius: 4px;
   padding: 12px 24px; font-family: "Inter", sans-serif; font-weight: 600; font-size: .95rem; text-decoration: none;
   transition: background-color .25s ease, border-color .25s ease, transform .2s ease; }}
 [class*="st-key-cta_primary"] a *, [class*="st-key-cta_nav"] a *, [class*="st-key-hero_cta"] a *, [class*="st-key-final_cta"] a * {{ color: #FFFFFF !important; margin: 0; }}
 [class*="st-key-cta_primary"] a:hover, [class*="st-key-cta_nav"] a:hover, [class*="st-key-hero_cta"] a:hover, [class*="st-key-final_cta"] a:hover {{
-  background: #053A5E !important; border-color: #053A5E; transform: translateY(-1px); }}
+  background: #173F29 !important; border-color: #173F29; transform: translateY(-1px); }}
 [class*="st-key-cta_ghost"] a, [class*="st-key-hero_link"] a {{
   display: inline-flex; align-items: center; justify-content: center; min-width: 200px; box-sizing: border-box;
-  background: #FFFFFF !important; color: #102039 !important; border: 1px solid #D5DFE8; border-radius: 4px;
+  background: #FFFFFF !important; color: #1E3A2C !important; border: 1px solid #D5DFE8; border-radius: 4px;
   padding: 12px 24px; font-family: "Inter", sans-serif; font-weight: 600; font-size: .95rem; text-decoration: none;
   transition: border-color .25s ease, transform .2s ease; }}
-[class*="st-key-cta_ghost"] a *, [class*="st-key-hero_link"] a * {{ color: #102039 !important; margin: 0; }}
-[class*="st-key-cta_ghost"] a:hover, [class*="st-key-hero_link"] a:hover {{ border-color: #102039; transform: translateY(-1px); }}
+[class*="st-key-cta_ghost"] a *, [class*="st-key-hero_link"] a * {{ color: #1E3A2C !important; margin: 0; }}
+[class*="st-key-cta_ghost"] a:hover, [class*="st-key-hero_link"] a:hover {{ border-color: #1E3A2C; transform: translateY(-1px); }}
 .cta-row {{ display: flex; gap: 12px; flex-wrap: wrap; }}
 
 /* ---------- section scaffolding and cards */
