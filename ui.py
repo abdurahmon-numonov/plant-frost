@@ -80,20 +80,28 @@ h3 {{ font-size: 1.35rem; }}
 .note {{ font-size: .86rem; color: var(--muted); }}
 .card-tile {{ background: #FFFDF8; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; height: 100%; }}
 
-/* ---------- top navigation: centred, styled as pill buttons; the current page is filled */
+/* ---------- top navigation: centred, simple text links with an underline for the current page */
 [data-testid="stHeader"] {{ position: relative; }}
 [data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 260px); }}
-[data-testid="stTopNav"] .rc-overflow {{ justify-content: center !important; gap: 10px; }}
-[data-testid="stTopNav"] [data-testid="stTopNavLink"] {{ display: inline-flex; align-items: center; padding: 8px 18px;
-  border-radius: 999px; border: 1px solid #C9D3C2; background: #FFFDF8; color: {C['ink']} !important; font-weight: 600;
-  font-size: .95rem; text-decoration: none; white-space: nowrap;
-  transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .2s ease, box-shadow .25s ease; }}
-[data-testid="stTopNav"] [data-testid="stTopNavLink"]:hover {{ background: {C['lime']}; border-color: {C['lime']};
-  color: {C['forest']} !important; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(12,25,16,.18); }}
-[data-testid="stTopNav"] [data-testid="stTopNavLink"][aria-current="page"] {{ background: {C['forest']};
-  border-color: {C['forest']}; color: {C['off']} !important; }}
-[data-testid="stTopNav"] [data-testid="stTopNavLink"] p {{ color: inherit !important; margin: 0; }}
-[data-testid="stTopNav"] [data-testid="stTopNavLink"][aria-current="page"] * {{ color: {C['off']} !important; }}
+[data-testid="stTopNav"] {{ justify-content: center !important; gap: 26px; }}
+[data-testid="stTopNavLink"] {{ color: {C['ink']} !important; font-weight: 500; font-size: .95rem; text-decoration: none;
+  padding: 6px 0; border-bottom: 2px solid transparent; background: none !important; white-space: nowrap;
+  transition: color .25s ease, border-color .25s ease; }}
+[data-testid="stTopNavLink"] p {{ color: inherit !important; margin: 0; }}
+[data-testid="stTopNavLink"]:hover {{ color: {C['forest']} !important; border-bottom-color: {C['lime']}; }}
+[data-testid="stTopNavLink"][aria-current="page"] {{ color: {C['forest']} !important; font-weight: 700; border-bottom-color: {C['forest']}; }}
+
+/* ---------- language switch: plain words, the chosen one underlined */
+.st-key-lang_pick [data-baseweb="radio"] > div:first-child {{ display: none; }}
+.st-key-lang_pick label p {{ font-weight: 500; font-size: .92rem; color: {C['ink']}; }}
+.st-key-lang_pick label:has(input:checked) p {{ font-weight: 800; text-decoration: underline; text-underline-offset: 6px; }}
+@media (max-width: 800px) {{ .st-key-lang_pick {{ margin-top: 44px; }} }}
+
+/* ---------- scroll reveal: sections fade and rise when they enter the screen (set up by views/home.py) */
+[class*="st-key-rv_"] {{ transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }}
+html.js-reveal [class*="st-key-rv_"]:not(.in-view) {{ opacity: 0; transform: translateY(28px); }}
+[class*="st-key-rv_"].in-view {{ opacity: 1; transform: none; }}
+@media (prefers-reduced-motion: reduce) {{ [class*="st-key-rv_"] {{ transition: none !important; transform: none !important; opacity: 1 !important; }} }}
 
 /* ---------- navigation buttons (st.page_link inside keyed containers) */
 .cta a {{ border-radius: 999px; padding: .72rem 1.25rem; font-weight: 600; text-decoration: none; transition: transform .2s ease, background .2s ease; }}

@@ -13,7 +13,6 @@ st.set_page_config(page_title="Plant + Frost", page_icon="🌱", layout="wide",
                    initial_sidebar_state="collapsed")
 
 # Language switch sits at the top of every page, always visible (the sidebar starts collapsed).
-st.markdown('<div style="height:58px"></div>', unsafe_allow_html=True)  # keep clear of the top navigation bar
 _, lang_col = st.columns([3, 2])
 with lang_col:
     choice = st.radio("🌐 Language / Til / Язык", list(LANGS), index=DEFAULT_LANG, key="lang_pick",
