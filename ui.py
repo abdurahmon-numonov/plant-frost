@@ -40,7 +40,8 @@ CSS = f"""
 html, body, .stApp {{ font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink); }}
 .stApp {{ background: var(--off); }}
 .block-container {{ max-width: 1200px; padding-top: 1.2rem; padding-bottom: 2rem; }}
-.stDeployButton {{ display: none; }}
+/* Hide the top-right toolbar buttons (Share, favourite, edit, GitHub, Deploy, the ⋮ menu). The page navigation lives in the same toolbar, so only these are hidden. */
+.stDeployButton, [data-testid="stAppDeployButton"], [data-testid="stToolbarActions"], [data-testid="stToolbarActionButton"], [data-testid="stMainMenu"] {{ display: none !important; }}
 h1, h2, h3, .serif {{ font-family: "Plus Jakarta Sans", Inter, sans-serif; letter-spacing: -0.01em; color: var(--ink); }}
 h1 {{ font-size: clamp(2.2rem, 4.2vw, 3.4rem); line-height: 1.08; text-wrap: balance; }}
 h2 {{ font-size: clamp(1.7rem, 2.8vw, 2.4rem); line-height: 1.15; text-wrap: balance; }}
