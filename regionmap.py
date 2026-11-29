@@ -26,8 +26,8 @@ TICKS = (0, 10, 20, 30)
 NO_DATA = "#2A302B"
 
 CSS = """
-.pf-map { position: relative; background: #0C1910; border-radius: 16px; padding: 48px 16px 16px;
-  color: #F7F3EA; font-family: "Inter", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+.pf-map { position: relative; background: transparent; border: 0; border-radius: 0; padding: 0;
+  color: #5F6358; font-family: "Inter", "Segoe UI", system-ui, sans-serif; overflow: visible; }
 .pf-map svg { display: block; width: 100%; height: auto; max-height: 60vh; overflow: visible; }
 .pf-hint { position: absolute; top: 16px; left: 16px; font-size: 12px; font-weight: 600; letter-spacing: .12em;
   text-transform: uppercase; color: rgba(247, 243, 234, .72); }
@@ -76,7 +76,7 @@ export default function ({ data, parentElement, setTriggerValue }) {
   const tip = document.createElement("div");
   tip.className = "pf-tip";
   tip.hidden = true;
-  host.append(hint, svg, tip);
+  host.append(svg, tip);
 
   const pick = (r) => setTriggerValue("region", r.name);
   let current = null;
