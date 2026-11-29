@@ -1,7 +1,8 @@
-"""Data and science for Plant + Frost. No page layout here.
+"""Weather analysis and crop screening for Plant + Frost.
 
-Connected data: Open-Meteo only (forecast and daily history). Other sources are not connected.
-The crop table and every threshold below are rough teaching numbers. Check them locally.
+Weather: Open-Meteo forecast and historical archive.
+Crop evidence: see crop_data.py. Parameters still marked provisional are not
+used as validated agronomic facts; they require Uzbekistan-specific review.
 """
 import json
 import math
@@ -43,7 +44,7 @@ REGIONS = {
 # heat_limit = July daytime temperature (C) above which the crop suffers
 # water_mm   = water the crop needs in a season (mm). 1 mm = 10 m3 per hectare
 # salt_tol   = 0 sensitive, 1 medium, 2 tolerant
-# income     = 1 (low) to 5 (high), a ROUGH guess
+# income is retained temporarily for compatibility only; it is not used in ranking.
 # cat        = grain / veg / fruit
 # sow        = planting seasons the crop is usually planted in
 # period     = rough planting window per season ((month, day), (month, day))
@@ -189,7 +190,9 @@ def saved_season_rain():
 
 
 def score_crops(hist, salt_risk, extra_water=0.0, cats=None, season=None):
-    """Score every crop for one place. extra_water = mm the farmer can add this season."""
+    """Experimental climate screening. See crop_data.py for sourced parameters and evidence gaps.
+    extra_water is user-entered seasonal water, not measured irrigation delivery.
+    """
     july_max = hist[hist.date.dt.month == 7]["tmax"].mean()
     rain = season_rain(hist)
     rows = []
@@ -205,7 +208,8 @@ def score_crops(hist, salt_risk, extra_water=0.0, cats=None, season=None):
         water_s = clamp(100 - gap / 12)
         salt_s = 100 if c["salt_tol"] >= salt_risk else 100 - 40 * (salt_risk - c["salt_tol"])
         fit = 0.35 * frost_s + 0.20 * heat_s + 0.25 * water_s + 0.20 * salt_s
-        final = 0.8 * fit + 0.2 * c["income"] * 20
+        # Scientific/climate score only. Never apply guessed economic weighting.
+        final = fit
         rows.append(dict(key=key, cat=c["cat"], frost=frost_s, heat=heat_s, water=water_s, salt=salt_s,
                          fit=fit, final=final, safe_doy=safe_doy, risk=risk, need=c["water_mm"],
                          gap=gap, irrigation=gap * 10, income=c["income"], ft=c["frost_temp"],
