@@ -5,6 +5,7 @@ import streamlit as st
 
 import ui
 from i18n import t
+from crop_data import SOURCE_CATALOG
 
 
 def render():
@@ -33,4 +34,14 @@ def render():
 
     ui.section_head("", t("me_limits"))
     st.markdown(f'<p class="lead" style="max-width:80ch">{t("me_limits_t")}</p>', unsafe_allow_html=True)
+
+    st.warning(
+        "Scientific limitation: crop ranking is still experimental climate screening. "
+        "Some frost-damage temperatures, heat limits and planting windows are provisional and "
+        "must not be presented as validated Uzbekistan agronomy. Regional salinity classes are "
+        "geographic placeholders, not soil tests. Guessed income weighting has been removed."
+    )
+    ui.section_head("REFERENCES", "Primary agricultural data sources")
+    for source in SOURCE_CATALOG.values():
+        st.markdown(f"- **[{source['title']}]({source['url']})** — {source['scope']}")
     ui.footer()
