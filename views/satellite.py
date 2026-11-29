@@ -795,7 +795,8 @@ def render():
                 _settings_section()
                 return
 
-            _header(_nav(section), t("sx_sub"))
+            hero_uri = ui.photo_uri("valley")
+            ui.page_hero(_nav(section), t("sx_sub"), photo="valley", dark=True)
             ctx = _context(fields)
             if ctx is None:
                 return
