@@ -116,7 +116,7 @@ def render():
         soil = c2.selectbox(t("rc_soil"), SOILS, index=0, key="rc_soil",
                             format_func=lambda s: t({"unknown": "soil_unknown", "sandy": "soil_sandy", "loam": "soil_loam",
                                                      "clay": "soil_clay", "salty": "soil_salty"}[s]))
-        st.caption(t("rc_soil_t"))
+        st.caption("Soil type is contextual only. Salinity is not scored without a measured soil ECe laboratory result.")
         c3, c4 = st.columns(2)
         water = c3.number_input(t("rc_water"), min_value=0, max_value=3000, value=450, step=10, key="rc_water")
         season = c4.selectbox(t("rc_season"), SEASONS, index=None, placeholder=t("season_pick"), key="rc_season",
@@ -149,9 +149,7 @@ def render():
         ui.footer()
         return
     fc, hist, offline = loaded
-    salt = REGIONS[advice["region"]][2]
-    if advice["soil"] == "salty":          # the only soil answer that changes the score
-        salt = min(2, salt + 1)
+    salt = REGIONS[advice["region"]][2]  # legacy argument retained for compatibility; not used in ranking
     cats = None if advice["cat"] == "all" else {advice["cat"]}
     ranked, july_max, rain = score_crops(hist, salt, extra_water=advice["water"], cats=cats, season=advice["season"])
 
@@ -179,7 +177,6 @@ def render():
             if idx >= min(len(ranked), 6):
                 break
             r = ranked.iloc[idx].to_dict()
-            r["region_salt"] = {0: t("r_low"), 1: t("r_mod"), 2: t("r_high")}[salt]
             with col.container(border=True, key=f"card_rec_{r['key']}"):
                 _card(idx, r, advice["season"], advice["water"])
 
@@ -187,7 +184,7 @@ def render():
         st.warning(
             "This is an experimental climate-screening tool, not a validated agronomic prescription. "
             "Frost thresholds, heat limits and planting windows in the current model are provisional. "
-            "Regional salinity labels are not soil measurements. Do not use the score alone to make farm decisions."
+            "Regional salinity labels are not soil measurements. FAO-56 Kc values below are reference values only and are not yet integrated into the water score. Do not use the score alone to make farm decisions."
         )
         st.markdown("**Verified reference parameters**")
         for crop_key, evidence in CROP_EVIDENCE.items():
