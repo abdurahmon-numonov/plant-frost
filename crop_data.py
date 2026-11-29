@@ -34,6 +34,16 @@ SOURCE_CATALOG = {
         "title": "FAO — ECOCROP database overview and limitations",
         "url": "https://www.fao.org/geospatial/data-and-tools/data-portals/ecocrop/en",
         "scope": "Explains ECOCROP coverage and cautions that some species records rely on limited literature."
+    },
+    "fao_crop_calendar": {
+        "title": "FAO Crop Calendar",
+        "url": "https://cropcalendar.apps.fao.org/?language=en",
+        "scope": "Country and agroecological-zone planting/harvest periods; crop-specific Uzbekistan records must be checked before replacing dates."
+    },
+    "uzbekistan_register": {
+        "title": "Uzbekistan State Register of Agricultural Crops Recommended for Planting",
+        "url": "https://hukumat.uz/en/agrosanoat/pages/vazirlik-me-yoriy-hujjatlari",
+        "scope": "Official state register landing page with recommended crop species and varieties for Uzbekistan."
     }
 }
 
@@ -59,12 +69,13 @@ CROP_EVIDENCE = {
                "source": "fao56", "crop_context": "dry onion"},
     },
     "melon": {
-        "salinity": None,
+        "salinity": {"threshold_ec": 1.0, "slope": 8.4, "basis": "fruit yield (muskmelon)",
+                     "source": "fao_salinity_herbaceous"},
         "kc": {"initial": 0.50, "mid": 1.05, "end": 0.75,
                "source": "fao56", "crop_context": "sweet melon; not watermelon"},
     },
     "grapes": {
-        "salinity": {"threshold_ec": 1.5, "slope": 9.6, "basis": "fruit yield",
+        "salinity": {"threshold_ec": 1.5, "slope": 9.6, "basis": "shoot growth",
                      "source": "fao_salinity_woody"},
         "kc": {"initial": 0.30, "mid": 0.85, "end": 0.45,
                "source": "fao56", "crop_context": "table/raisin grapes; wine grapes differ"},
