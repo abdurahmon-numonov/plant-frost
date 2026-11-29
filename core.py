@@ -17,7 +17,7 @@ CACHE.mkdir(exist_ok=True)
 HIST_START, HIST_END = "2015-01-01", "2025-12-31"
 
 # Contact details are filled in by the team before publishing. Empty = not shown.
-CONTACT = {"email": "", "telegram": "", "phone": ""}
+CONTACT = {"email": "", "telegram": "Plant_frost_for_hackathon_bot", "phone": ""}
 
 # name: (latitude, longitude, salt risk 0 low, 1 medium, 2 high). Rough regional labels, not a soil test.
 REGIONS = {

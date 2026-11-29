@@ -1,15 +1,10 @@
-"""Early warnings: 7-day risk by threat, a day-by-day timeline, and a subscription form."""
-import re
-
+"""Early warnings: 7-day risk by threat, a day-by-day timeline, and a Telegram link."""
 import streamlit as st
 
 import ui
-from core import CROPS, REGIONS, load_region, threats, timeline
-from i18n import fmt_date, region_name, t, weekday
+from core import CONTACT, CROPS, load_region, threats, timeline
+from i18n import fmt_date, t, weekday
 
-PHONE = re.compile(r"^\+998\d{9}$")
-TELEGRAM = re.compile(r"^@[A-Za-z0-9_]{4,}$")
-EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 FLAG_KEY = {"frost": "th_frost", "heat": "th_heat", "rain": "th_rain"}
 FLAG_COLOR = {"frost": "#2C4F3B", "heat": "#B25A2B", "rain": "#4A6C8C"}
 
@@ -56,24 +51,13 @@ def _timeline_row(row):
 
 
 def _subscribe():
-    st.markdown(f'<div class="eyebrow" style="margin-top:8px">{t("al_sub_title")}</div>', unsafe_allow_html=True)
-    with st.form("subscribe_form", border=True):
-        names = list(REGIONS)
-        region = st.selectbox(t("al_sub_region"), names,
-                              index=names.index(st.session_state.get("region", "Fergana")), key="sub_region",
-                              format_func=region_name)
-        channel = st.radio(t("al_sub_channel"), ["sms", "telegram", "email"], horizontal=True, key="sub_channel",
-                           format_func=lambda c: t({"sms": "ch_sms", "telegram": "ch_telegram", "email": "ch_email"}[c]))
-        contact = st.text_input(t("al_sub_contact"), key="sub_contact")
-        ok_btn = st.form_submit_button(t("al_sub_btn"), type="primary")
-    if ok_btn:
-        value = contact.strip().replace(" ", "").replace("-", "")
-        valid = {"sms": PHONE.match(value), "telegram": TELEGRAM.match(value), "email": EMAIL.match(value)}[channel]
-        if not valid:
-            st.error(t("al_err_contact"))
+    with st.container(border=True, key="card_telegram"):
+        st.markdown(f'<div class="eyebrow" style="margin-top:8px">{t("al_tg_title")}</div>', unsafe_allow_html=True)
+        username = CONTACT["telegram"].strip().lstrip("@")
+        if username:
+            st.link_button(t("al_tg_btn"), f"https://t.me/{username}", use_container_width=True)
         else:
-            st.success(t("al_sub_ok", r=region_name(region)))
-    st.caption(t("al_sub_demo"))
+            st.markdown(f'<div class="note">{t("al_tg_soon")}</div>', unsafe_allow_html=True)
 
 
 def render():

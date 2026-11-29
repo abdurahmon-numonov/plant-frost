@@ -53,10 +53,11 @@ def save_json(url, params, key):
             response.raise_for_status()
             (CACHE / f"{key}.json").write_text(json.dumps(response.json()), encoding="utf-8")
             return
-        # The free API sometimes answers 429; wait as long as it asks, then retry.
-        wait = int(response.headers.get("Retry-After", 10))
+        # The free API sometimes answers 429; wait at most 60s, then retry.
+        wait = min(int(response.headers.get("Retry-After", 10)), 60)
         print(f"  rate limited, waiting {wait}s (retry {attempt + 1}/5)")
         time.sleep(wait)
+    print("  still rate limited after 5 retries; giving up on this request")
     response.raise_for_status()  # still failing: let the caller print the error
 
 
