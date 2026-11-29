@@ -24,7 +24,11 @@ The app needs internet to download weather data from Open-Meteo. If that fails, 
 
 - Add the photos listed in `assets/README.md`.
 - Fill in the contact details in `CONTACT` (in `core.py`). They stay hidden until then.
-- The crop table, warning thresholds and the soil salinity labels are rough. Check them with local agronomists.
+- Crop evidence and source links are maintained in `crop_data.py`.
+- Guessed crop-income values no longer influence the crop ranking.
+- Frost thresholds, heat limits and planting dates remain provisional until verified against crop-stage and Uzbekistan-specific agronomic references.
+- Regional salinity classes are geographic placeholders, not soil measurements. Field-specific salinity assessment requires measured ECe.
+- The advisor displays these limitations and links primary FAO references. Treat its ranking as experimental climate screening, not a validated prescription.
 
 ## Satellite dashboard (Sentinel-2)
 
