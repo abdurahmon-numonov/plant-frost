@@ -36,7 +36,7 @@ def dashboard_map(center, zoom, geometry, bundle, layers):
                                               opacity=0.85, name="NDVI").add_to(m)
     if layers.get("bound"):
         folium.GeoJson(geometry, name="Field boundary",
-                       style_function=lambda _f: {"color": "#CFE37A", "weight": 3, "fillOpacity": 0.0}).add_to(m)
+                       style_function=lambda _f: {"color": "#A5D64A", "weight": 3, "fillOpacity": 0.0}).add_to(m)
     lat_min = min(p[1] for p in geometry["coordinates"][0])
     lat_max = max(p[1] for p in geometry["coordinates"][0])
     lon_min = min(p[0] for p in geometry["coordinates"][0])

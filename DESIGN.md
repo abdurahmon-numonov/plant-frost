@@ -106,30 +106,57 @@ All visible text goes through `from i18n import t`. Do not hardcode strings in v
 - Without the file, the hero shows a flat forest colour with faint contour lines.
 - Photos are supplied by the team. Photo hosts are not reachable from the build environment.
 
-## 7a. Satellite dashboard layout
+## 7a. Satellite dashboard (dark design system)
 
-- The dashboard fills the whole page. It is not drawn inside a framed box (no border, rounded corners or inset margin).
-- `DARK_CSS` puts the dark background on the app itself (`.stApp:has(.st-key-sat_root)`), so the top navigation and
-  the language switch sit on the same dark surface and are recoloured there. Other pages keep the light look.
+Decided by the owner: the dashboard keeps its own dark palette (answers question 4 in section 9).
+Code: `DARK_CSS` in `views/satellite.py`. Tokens are CSS variables on `body:has(.st-key-sat_root)`.
+
+| Token            | Value                         | Use                                          |
+|------------------|-------------------------------|----------------------------------------------|
+| `--sx-bg`        | `#080F1D`                     | Page background (flat, no gradient)          |
+| `--sx-surface`   | `#0B1424`                     | Inputs and the map frame                     |
+| `--sx-text`      | `#F1F5FA`                     | Primary text, values                         |
+| `--sx-muted`     | `#9BAFC5`                     | Secondary text, labels                       |
+| `--sx-faint`     | `#71859D`                     | Hints, small print, section eyebrows         |
+| `--sx-accent`    | `#A5D64A`                     | Current section, switches on, focus, primary button |
+| `--sx-line`      | `rgba(155,175,197,.14)`       | Hairlines between sections and columns       |
+| `--sx-line-strong` | `rgba(155,175,197,.28)`     | Input and button borders                     |
+
+- **Layout.** The dashboard fills the whole page: no framed box around it. The top navigation and the language
+  switch sit on the same dark background.
+- **No box unless it has a job.** Content sits on the page background. Sections are split by 1px hairlines and
+  whitespace. Frames are used only for the map (with its layer rail), inputs and buttons.
+- **Statistics** (`_stats()`): columns split by vertical hairlines, small muted label, large Plus Jakarta Sans value.
+  No card backgrounds. Two by two on phones.
+- **Notes** (`_note()`): a 2px rule on the left (amber for warnings) and a Lucide icon, no filled box.
+- **Icons:** Lucide outline icons only, from `icons.py` (`icons.svg()` inline, `icons.mask()` for CSS).
+- **Corners:** 4px for inputs and buttons, 6px for the map frame. Pills only for switches.
+- **Type:** Plus Jakarta Sans 800 for page titles and key numbers, 700 for section headings; Inter for everything else.
+- **Tables** stay `st.dataframe` (sorting, search, download). `DARK_CSS` inverts their light canvas to dark navy.
+- **Responsive:** at 1100px and below the section list becomes a scrollable row and the map comes before the field
+  facts; at 900px the layer rail moves under the map; at 768px statistics go two by two.
+
+## 7b. Dropdowns (all pages)
+
+Every `st.selectbox` uses one design, set in `ui.py`: one surface with a 1px border, 40px high, 4px corners,
+the Lucide `chevron-down` inside the field (no separate arrow block), a darker border on hover and a green border
+with a soft ring on focus. Colours are the `--sel-*` variables: light values on `:root`, dark values on the dashboard.
 
 ## 8. Current violations (to fix after approval, not now)
 
 | Rule                  | Where                                                              |
 |-----------------------|--------------------------------------------------------------------|
 | Banned font (Inter)   | `ui.py` body and footer; Plotly fonts; `views/satellite.py` chart  |
-| One dominant colour   | Satellite dashboard uses a separate navy palette (`DARK_CSS`)      |
 | 8px rhythm            | 6, 10, 14, 18, 22 px and rem values across `ui.py` and views       |
 | Three cards in a row  | Home stat row (`views/home.py`), advisor top 3 (`views/advisor.py`), 4 step cards (home and method) |
-| Shadows on all cards  | `[class*="st-key-card"]` in `ui.py`, `[class*="st-key-sat_card"]`  |
-| Gradients             | Satellite navy background and selected-nav gradient                |
+| Shadows on all cards  | `[class*="st-key-card"]` in `ui.py`                                |
 
 ## 9. Open questions for the owner
 
 1. Body font: Source Sans 3 instead of Inter. Confirm?
 2. Body text at weight 200 is hard to read on phones. Allow 300 for body text?
 3. 3x size steps give 12 → 36 → 108 px. Use this only for the hero, with a smaller body scale?
-4. The satellite dashboard is dark navy. Keep a second palette for that page, or move it to the
-   forest palette?
+4. Satellite dashboard palette: decided. It keeps its own dark palette (section 7a).
 
 5. Dominant colour: decided. The dominant colour is green. Buttons, active navigation and the
    main accent use `#1F5135` (hover `#173F29`). Text on light surfaces uses `#1E3A2C`.
