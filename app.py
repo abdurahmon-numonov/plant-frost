@@ -1,11 +1,10 @@
-"""Plant + Frost: entry point. Sets the language, authentication and page navigation.
+"""Plant + Frost: entry point. Sets the language and page navigation.
 
 Run locally:  streamlit run app.py
 Pages live in views/. Shared text is in i18n.py, the science in core.py, the look in ui.py.
 """
 import streamlit as st
 
-import auth
 import ui
 from i18n import DEFAULT_LANG, LANG_CODES, LANGS, t
 from views import advisor, alerts, explore, home, method, satellite
@@ -18,12 +17,6 @@ choice = st.radio("Language", list(LANGS), index=DEFAULT_LANG, key="lang_pick", 
                   format_func=LANG_CODES.get, label_visibility="collapsed")
 st.session_state["lang"] = LANGS[choice]
 ui.inject_css()
-
-# Keep the existing dashboard behind authentication.
-if not auth.require_auth():
-    st.stop()
-
-auth.render_account_controls()
 
 pages = {
     "home": st.Page(home.render, title=t("nav_home"), url_path="home", default=True),

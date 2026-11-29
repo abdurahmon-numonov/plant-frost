@@ -8,4 +8,3 @@ rasterio
 shapely
 pyproj
 mgrs
-supabase>=2.0
