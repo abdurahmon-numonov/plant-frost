@@ -7,4 +7,4 @@ streamlit-folium
 rasterio
 shapely
 pyproj
-mgrs
+mgr
