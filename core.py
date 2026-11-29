@@ -43,33 +43,32 @@ REGIONS = {
 # sensitive  = (first month, last month) of the frost-sensitive season
 # heat_limit = July daytime temperature (C) above which the crop suffers
 # water_mm   = water the crop needs in a season (mm). 1 mm = 10 m3 per hectare
-# salt_tol   = 0 sensitive, 1 medium, 2 tolerant
-# income is retained temporarily for compatibility only; it is not used in ranking.
+# salt_tol   = legacy placeholder; not used in the scientific ranking
 # cat        = grain / veg / fruit
 # sow        = planting seasons the crop is usually planted in
 # period     = rough planting window per season ((month, day), (month, day))
 CROPS = {
     "wheat": dict(names=("Winter wheat", "Kuzgi bug'doy", "Озимая пшеница"), frost_temp=-2, check=(4, 10),
-                  sensitive=(4, 5), heat_limit=40, water_mm=450, salt_tol=1, income=2,
+                  sensitive=(4, 5), heat_limit=40, water_mm=450, salt_tol=1,
                   cat="grain", sow=["autumn"], period={"autumn": ((9, 25), (11, 10))}),
     "tomato": dict(names=("Tomato", "Pomidor", "Помидор"), frost_temp=0, check=(4, 25),
-                   sensitive=(4, 6), heat_limit=35, water_mm=600, salt_tol=1, income=4,
+                   sensitive=(4, 6), heat_limit=35, water_mm=600, salt_tol=1,
                    cat="veg", sow=["spring"], period={"spring": ((4, 15), (5, 20))}),
     "onion": dict(names=("Onion", "Piyoz", "Лук"), frost_temp=-3, check=(3, 25),
-                  sensitive=(3, 5), heat_limit=36, water_mm=450, salt_tol=0, income=3,
+                  sensitive=(3, 5), heat_limit=36, water_mm=450, salt_tol=0,
                   cat="veg", sow=["spring", "autumn"],
                   period={"spring": ((2, 20), (3, 25)), "autumn": ((9, 20), (10, 20))}),
     "melon": dict(names=("Melon", "Qovun", "Дыня"), frost_temp=0, check=(5, 1),
-                  sensitive=(4, 6), heat_limit=38, water_mm=400, salt_tol=1, income=3,
+                  sensitive=(4, 6), heat_limit=38, water_mm=400, salt_tol=1,
                   cat="veg", sow=["spring"], period={"spring": ((4, 20), (5, 20))}),
     "grapes": dict(names=("Grapes", "Uzum", "Виноград"), frost_temp=-1.5, check=(4, 20),
-                   sensitive=(4, 5), heat_limit=38, water_mm=600, salt_tol=1, income=4,
+                   sensitive=(4, 5), heat_limit=38, water_mm=600, salt_tol=1,
                    cat="fruit", sow=["spring"], period={"spring": ((3, 20), (4, 30))}),
     "apricot": dict(names=("Apricot", "O'rik", "Абрикос"), frost_temp=-1.5, check=(3, 20),
-                    sensitive=(3, 4), heat_limit=38, water_mm=650, salt_tol=0, income=4,
+                    sensitive=(3, 4), heat_limit=38, water_mm=650, salt_tol=0,
                     cat="fruit", sow=["spring"], period={"spring": ((2, 20), (3, 31))}),
     "pomegranate": dict(names=("Pomegranate", "Anor", "Гранат"), frost_temp=-2, check=(4, 15),
-                        sensitive=(3, 5), heat_limit=42, water_mm=550, salt_tol=2, income=4,
+                        sensitive=(3, 5), heat_limit=42, water_mm=550, salt_tol=2,
                         cat="fruit", sow=["spring"], period={"spring": ((3, 20), (4, 30))}),
 }
 
@@ -206,13 +205,16 @@ def score_crops(hist, salt_risk, extra_water=0.0, cats=None, season=None):
         heat_s = clamp(100 - 12 * max(0.0, july_max - c["heat_limit"]))
         gap = max(0.0, c["water_mm"] - (rain + extra_water))
         water_s = clamp(100 - gap / 12)
-        salt_s = 100 if c["salt_tol"] >= salt_risk else 100 - 40 * (salt_risk - c["salt_tol"])
-        fit = 0.35 * frost_s + 0.20 * heat_s + 0.25 * water_s + 0.20 * salt_s
-        # Scientific/climate score only. Never apply guessed economic weighting.
+        # Regional salinity classes are not soil measurements, so salinity is excluded
+        # from the ranking until the farmer can provide a measured soil ECe value.
+        salt_s = None
+        # Normalize the remaining experimental climate-screening weights to 100%.
+        fit = (0.4375 * frost_s) + (0.25 * heat_s) + (0.3125 * water_s)
+        # No guessed income or unmeasured regional salinity weighting.
         final = fit
         rows.append(dict(key=key, cat=c["cat"], frost=frost_s, heat=heat_s, water=water_s, salt=salt_s,
                          fit=fit, final=final, safe_doy=safe_doy, risk=risk, need=c["water_mm"],
-                         gap=gap, irrigation=gap * 10, income=c["income"], ft=c["frost_temp"],
+                         gap=gap, irrigation=gap * 10, ft=c["frost_temp"],
                          heat_limit=c["heat_limit"], salt_tol=c["salt_tol"]))
     df = pd.DataFrame(rows)
     if len(df):
