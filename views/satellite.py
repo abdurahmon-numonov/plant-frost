@@ -35,18 +35,15 @@ LEVEL_COLOR = {"low": "#7FD67E", "moderate": "#E8A33D", "high": "#E0664F"}
 
 DARK_CSS = """
 <style>
-@keyframes satFade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes satRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .block-container:has(.st-key-sat_root) { max-width: 1480px !important; }
 .st-key-sat_root { background: radial-gradient(1100px 480px at 15% -12%, #17305A 0%, #0A1426 55%, #08101E 100%);
-  color: #E6EEF8; border: 1px solid #1F3558; border-radius: 22px; padding: 18px 18px 24px;
-  animation: satFade .7s ease both; }
+  color: #E6EEF8; border: 1px solid #1F3558; border-radius: 22px; padding: 18px 18px 24px; }
 .st-key-sat_root h1, .st-key-sat_root h2, .st-key-sat_root h3, .st-key-sat_root h4 { color: #F2F6FC; letter-spacing: -0.01em; }
 .st-key-sat_root p, .st-key-sat_root span, .st-key-sat_root label, .st-key-sat_root li, .st-key-sat_root small { color: #C5D3E6; }
 .st-key-sat_root .sat-muted { color: #8EA2BF; font-size: .86rem; }
 .st-key-sat_root .sat-big { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 2.2rem; font-weight: 700; color: #F2F6FC; line-height: 1.05; }
 [class*="st-key-sat_card"] { background: #0E1B2E !important; border: 1px solid #1F3558 !important; border-radius: 16px !important; padding: 14px 16px !important;
-  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease; animation: satRise .6s cubic-bezier(.2,.7,.2,1) both; }
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease; }
 [class*="st-key-sat_card"]:hover { border-color: #2E4B7A !important; box-shadow: 0 12px 28px rgba(0,0,0,.35); transform: translateY(-2px); }
 .st-key-sat_root [data-baseweb="select"] > div, .st-key-sat_root [data-baseweb="input"], .st-key-sat_root input,
 .st-key-sat_root textarea, .st-key-sat_root [data-testid="stNumberInput"] input {
@@ -78,7 +75,7 @@ DARK_CSS = """
 .st-key-sat_root .sat-warn { background: #3A2A12; border: 1px solid #6B4B1E; border-radius: 14px; padding: 12px 14px; }
 .sat-map-wrap iframe { border-radius: 14px; transition: opacity .6s ease; }
 @media (max-width: 800px) { .st-key-sat_root { padding: 12px; } .st-key-sat_root .sat-big { font-size: 1.7rem; } }
-@media (prefers-reduced-motion: reduce) { .st-key-sat_root, [class*="st-key-sat_card"] { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .st-key-sat_root, [class*="st-key-sat_card"] { transition: none !important; } }
 </style>
 """
 

@@ -1,38 +1,14 @@
-"""Landing page: a full-width photo hero at the top, then simple sections that fade in as you scroll.
+"""Landing page: a full-width photo hero at the top, then simple sections that are visible at once.
 
 Texts, numbers and links are the same as before. Only the look changes: one photo in the first part of the
 page, four image blocks in the challenge section (each uses its own file in assets/ when it exists, otherwise a
-different part of the hero photo), plain columns instead of cards, and reveal-on-scroll.
+different part of the hero photo), and plain columns instead of cards.
 """
 import streamlit as st
-import streamlit.components.v1 as components
 
 import ui
 from core import CROPS, frost_stats, load_region
 from i18n import t
-
-# Reveal-on-scroll: runs in the page itself (not in the iframe) so it survives reruns.
-REVEAL_JS = """
-<script>
-(function () {
-  var p = window.parent;
-  if (!p || !p.document || p.__pfReveal) return;
-  p.__pfReveal = true;
-  var code = "(function(){" +
-    "var d=document; d.documentElement.classList.add('js-reveal');" +
-    "var io=new IntersectionObserver(function(es){es.forEach(function(e){" +
-    "if(e.isIntersecting){e.target.classList.add('in-view'); io.unobserve(e.target);}});}," +
-    "{threshold:0.12, rootMargin:'0px 0px -6% 0px'});" +
-    "function scan(){d.querySelectorAll('[class*=\\"st-key-rv_\\"]').forEach(function(el){" +
-    "if(!el.dataset.rvSeen){el.dataset.rvSeen='1'; io.observe(el);}});}" +
-    "scan(); new MutationObserver(scan).observe(d.body,{childList:true,subtree:true});" +
-    "})();";
-  var s = p.document.createElement('script');
-  s.textContent = code;
-  p.document.head.appendChild(s);
-})();
-</script>
-"""
 
 # Challenge image blocks: slot name in assets/, and a fallback crop of the hero photo.
 CHALLENGE = [
@@ -101,7 +77,6 @@ def _stat_row():
 
 
 def render():
-    components.html(REVEAL_JS, height=0)
     pages = st.session_state["_pages"]
 
     # ---- 1. Hero: the only place with the full-width photo

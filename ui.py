@@ -1,4 +1,4 @@
-"""Look and feel: colours, type, animations, cards, charts and the footer."""
+"""Look and feel: colours, type, hover transitions, cards, charts and the footer."""
 import base64
 import math
 from datetime import date
@@ -48,9 +48,7 @@ h1, h2, h3 {{ font-family: "Plus Jakarta Sans", Inter, sans-serif !important; }}
 h1, h2 {{ font-weight: 800 !important; }}
 h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 
-/* ---------- site-wide smooth transitions */
-@keyframes pageIn {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
-.block-container {{ animation: pageIn .55s cubic-bezier(.2,.7,.2,1) both; }}
+/* ---------- short hover transitions only (no entrance animation on page redraw) */
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {{
   transition: transform .2s ease, box-shadow .25s ease, background-color .25s ease, color .25s ease, border-color .25s ease; }}
 .stButton > button:hover, .stDownloadButton > button:hover, .stFormSubmitButton > button:hover {{
@@ -58,15 +56,7 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 .stButton > button:active, .stFormSubmitButton > button:active {{ transform: translateY(0); }}
 [data-baseweb="tab"], [data-baseweb="select"] > div, [data-baseweb="input"], [data-testid="stNumberInput"] input {{
   transition: background-color .25s ease, border-color .25s ease, color .25s ease; }}
-[data-testid="stAlert"] {{ animation: rise .5s ease both; }}
 [data-testid="stPageLink-NavLink"], a[data-testid="stPageLink-NavLink"] {{ transition: color .2s ease, background-color .2s ease; }}
-
-/* ---------- entrance motion: fade and rise, staggered with inline delays */
-@keyframes rise {{ from {{ opacity: 0; transform: translateY(22px); }} to {{ opacity: 1; transform: none; }} }}
-@keyframes fade {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
-.rise {{ animation: rise 0.9s cubic-bezier(.2,.7,.2,1) both; }}
-.fade {{ animation: fade 1.2s ease both; }}
-@media (prefers-reduced-motion: reduce) {{ .rise, .fade, .block-container, [data-testid="stAlert"] {{ animation: none !important; }} }}
 
 /* ---------- hero */
 .hero {{ position: relative; overflow: hidden; border-radius: 26px; color: #F7F3EA; min-height: 540px;
@@ -97,12 +87,6 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 .st-key-lang_pick label p {{ font-weight: 500; font-size: .92rem; color: {C['ink']}; }}
 .st-key-lang_pick label:has(input:checked) p {{ font-weight: 800; text-decoration: underline; text-underline-offset: 6px; }}
 @media (max-width: 800px) {{ .st-key-lang_pick {{ margin-top: 44px; }} }}
-
-/* ---------- scroll reveal: sections fade and rise when they enter the screen (set up by views/home.py) */
-[class*="st-key-rv_"] {{ transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }}
-html.js-reveal [class*="st-key-rv_"]:not(.in-view) {{ opacity: 0; transform: translateY(28px); }}
-[class*="st-key-rv_"].in-view {{ opacity: 1; transform: none; }}
-@media (prefers-reduced-motion: reduce) {{ [class*="st-key-rv_"] {{ transition: none !important; transform: none !important; opacity: 1 !important; }} }}
 
 /* ---------- navigation buttons (st.page_link inside keyed containers) */
 /* ---------- buttons (design guide): primary solid navy, secondary white with a navy-ink text and light border */
@@ -259,7 +243,7 @@ def banner(level, low, day, crop_name, ft):
     icon = {"green": "✅", "yellow": "⚠️", "red": "❄️", "off": "🌙"}[level]
     box = {"green": "b-green", "yellow": "b-yellow", "red": "b-red", "off": "b-off"}[level]
     msg = t(level, m=f"{low:.1f}", d=day, c=crop_name, t=ft)
-    return (f'<div class="banner {box} rise"><div class="icon">{icon}</div><div>'
+    return (f'<div class="banner {box}"><div class="icon">{icon}</div><div>'
             f'<div class="t">{escape(t(level + "_t"))}</div><div class="m">{escape(msg)}</div></div></div>')
 
 
