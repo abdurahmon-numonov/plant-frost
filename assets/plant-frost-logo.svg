@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 112" role="img" aria-labelledby="title">
+<title id="title">Plant Frost</title>
+<g transform="translate(8 8)">
+  <path d="M43 88C13 71 12 38 43 8c18 18 23 40 8 57" fill="none" stroke="#24563B" stroke-width="8" stroke-linecap="round"/>
+  <path d="M43 88c15-29 38-42 67-43-5 28-27 46-67 43Z" fill="#39784A"/>
+  <path d="M48 79c20-9 36-20 50-34" fill="none" stroke="#DDE8D8" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#79AFC0" stroke-width="5" stroke-linecap="round" fill="none" transform="translate(76 13)">
+    <path d="M0 0v44M-19 11l38 22M19 11l-38 22"/>
+    <path d="M0 0l-6 7M0 0l6 7M0 44l-6-7M0 44l6-7M-19 11l8 1M-19 11l2 8M19 11l-8 1M19 11l-2 8M-19 33l8-1M-19 33l2-8M19 33l-8-1M19 33l-2-8"/>
+  </g>
+  <path d="M18 91c25-9 51-9 78 0" fill="none" stroke="#8BAE61" stroke-width="3" stroke-linecap="round"/>
+</g>
+<text x="145" y="73" font-family="Inter, Arial, sans-serif" font-size="57" font-weight="700" letter-spacing="-2" fill="#1E3A2C">Plant Frost</text>
+</svg>
