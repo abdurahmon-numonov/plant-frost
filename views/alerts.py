@@ -76,8 +76,7 @@ def _subscribe():
 
 
 def render():
-    st.markdown(f'<h1 style="margin-bottom:4px">{t("al_title")}</h1>'
-                f'<p class="lead" style="margin-top:0">{t("al_intro")}</p>', unsafe_allow_html=True)
+    ui.page_hero(t("al_title"), t("al_intro"), photo="farmer")
     c1, c2 = st.columns(2)
     with c1:
         region = ui.pick_region("al_region", t("pick_region"))
