@@ -5,6 +5,8 @@ English is the default language (DEFAULT_LANG = 0). Crop and region names live i
 import streamlit as st
 
 LANGS = {"English": 0, "O'zbekcha": 1, "Русский": 2}
+# Short labels shown in the language switch in the top-right corner.
+LANG_CODES = {"English": "EN", "O'zbekcha": "UZ", "Русский": "RU"}
 DEFAULT_LANG = 0
 
 MONTHS = (

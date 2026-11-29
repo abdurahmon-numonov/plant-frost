@@ -50,8 +50,11 @@ h1, h2 {{ font-weight: 800 !important; }}
 h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 
 /* ---------- site-wide smooth transitions */
-@keyframes pageIn {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
-.block-container {{ animation: pageIn .55s cubic-bezier(.2,.7,.2,1) both; }}
+/* Page fade-in, set on each top-level block rather than on .block-container: an animation on a parent of the
+   fixed language switch would put the switch under the header. Scroll-reveal sections have their own entrance. */
+@keyframes pageIn {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+.block-container > [data-testid="stVerticalBlock"] > *:not(.st-key-lang_pick):not([class*="st-key-rv_"]) {{
+  animation: pageIn .55s cubic-bezier(.2,.7,.2,1) backwards; }}
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {{
   transition: transform .2s ease, box-shadow .25s ease, background-color .25s ease, color .25s ease, border-color .25s ease; }}
 .stButton > button:hover, .stDownloadButton > button:hover, .stFormSubmitButton > button:hover {{
@@ -67,7 +70,7 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 @keyframes fade {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
 .rise {{ animation: rise 0.9s cubic-bezier(.2,.7,.2,1) both; }}
 .fade {{ animation: fade 1.2s ease both; }}
-@media (prefers-reduced-motion: reduce) {{ .rise, .fade, .block-container, [data-testid="stAlert"] {{ animation: none !important; }} }}
+@media (prefers-reduced-motion: reduce) {{ .rise, .fade, .block-container > [data-testid="stVerticalBlock"] > *, [data-testid="stAlert"] {{ animation: none !important; }} }}
 
 /* ---------- hero */
 .hero {{ position: relative; overflow: hidden; border-radius: 26px; color: #F7F3EA; min-height: 540px;
@@ -85,7 +88,7 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 
 /* ---------- top navigation (design guide): uppercase, bold, 1px letter spacing, navy ink; current page underlined */
 [data-testid="stHeader"] {{ position: relative; }}
-[data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 170px); justify-content: center !important; gap: 14px; }}
+[data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 380px); justify-content: center !important; gap: 14px; }}
 [data-testid="stTopNavLink"] {{ color: #1E3A2C !important; font-family: "Inter", sans-serif; font-weight: 700; font-size: .7rem; text-transform: uppercase;
   letter-spacing: 1px; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; background: none !important; white-space: nowrap;
   transition: color .25s ease, border-color .25s ease; }}
@@ -93,11 +96,27 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 [data-testid="stTopNavLink"]:hover {{ color: #1F5135 !important; border-bottom-color: #1F5135; }}
 [data-testid="stTopNavLink"][aria-current="page"] {{ color: #1F5135 !important; border-bottom-color: #1F5135; }}
 
-/* ---------- language switch: plain words, the chosen one underlined */
-.st-key-lang_pick [data-baseweb="radio"] > div:first-child {{ display: none; }}
-.st-key-lang_pick label p {{ font-weight: 500; font-size: .92rem; color: {C['ink']}; }}
-.st-key-lang_pick label:has(input:checked) p {{ font-weight: 800; text-decoration: underline; text-underline-offset: 6px; }}
-@media (max-width: 800px) {{ .st-key-lang_pick {{ margin-top: 44px; }} }}
+/* ---------- language switch: one rectangle split into three boxes, fixed in the top-right corner of the header.
+   The chosen box is filled green. Hovering a box draws a line under its text.
+   DOM (Streamlit 1.5x): radiogroup > div > label[data-testid=stRadioOption][data-selected] > div > (dot, stMarkdownContainer) */
+.st-key-lang_pick {{ position: fixed; top: 14px; right: 16px; z-index: 999991; width: auto !important; }}
+.st-key-lang_pick [data-testid="stWidgetLabel"] {{ display: none; }}
+.st-key-lang_pick [role="radiogroup"] {{ display: inline-flex; flex-wrap: nowrap; gap: 0 !important; padding: 0 !important; min-height: 0 !important;
+  background: #FFFFFF; border: 1px solid #D5DFE8; border-radius: 4px; overflow: hidden; }}
+.st-key-lang_pick [role="radiogroup"] > div {{ margin: 0 !important; padding: 0 !important; border-left: 1px solid #D5DFE8; }}
+.st-key-lang_pick [role="radiogroup"] > div:first-child {{ border-left: none; }}
+.st-key-lang_pick [data-testid="stRadioOption"] {{ margin: 0 !important; padding: 0 16px !important; height: 32px; min-height: 0;
+  display: flex; align-items: center; cursor: pointer; background: transparent; transition: background-color .25s ease; }}
+.st-key-lang_pick [data-testid="stRadioOption"] > div {{ gap: 0 !important; padding: 0 !important; margin: 0 !important; }}
+.st-key-lang_pick [data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) {{ display: none !important; }}
+.st-key-lang_pick [data-testid="stRadioOption"] p {{ font-family: "Inter", sans-serif; font-weight: 600; font-size: .75rem;
+  letter-spacing: 1px; line-height: 1; color: #1E3A2C; margin: 0; text-decoration: underline 2px transparent;
+  text-underline-offset: 6px; transition: color .25s ease, text-decoration-color .25s ease; }}
+.st-key-lang_pick [data-testid="stRadioOption"]:hover p {{ text-decoration-color: #1F5135; }}
+.st-key-lang_pick [data-testid="stRadioOption"][data-selected="true"] {{ background: #1F5135; }}
+.st-key-lang_pick [data-testid="stRadioOption"][data-selected="true"] p {{ color: #FFFFFF; }}
+.st-key-lang_pick [data-testid="stRadioOption"][data-selected="true"]:hover p {{ text-decoration-color: #FFFFFF; }}
+.st-key-lang_pick [data-testid="stRadioOption"]:has(input:focus-visible) {{ outline: 2px solid #1F5135; outline-offset: -2px; }}
 
 /* ---------- scroll reveal: sections fade and rise when they enter the screen (set up by views/home.py) */
 [class*="st-key-rv_"] {{ transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }}
