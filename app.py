@@ -1,4 +1,4 @@
-"""Plant + Frost: entry point. Sets the language, the look and the page navigation.
+"""Plant + Frost: entry point. Sets the language and page navigation.
 
 Run locally:  streamlit run app.py
 Pages live in views/. Shared text is in i18n.py, the science in core.py, the look in ui.py.
