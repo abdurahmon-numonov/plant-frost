@@ -39,7 +39,7 @@ def render():
         "Scientific limitation: crop ranking is still experimental climate screening. "
         "Some frost-damage temperatures, heat limits and planting windows are provisional and "
         "must not be presented as validated Uzbekistan agronomy. Regional salinity classes are "
-        "geographic placeholders, not soil tests. Guessed income weighting has been removed."
+        "geographic placeholders, not soil tests. FAO-56 Kc values are published as references but are not yet integrated into daily ETc calculations. Guessed income weighting has been removed."
     )
     ui.section_head("REFERENCES", "Primary agricultural data sources")
     for source in SOURCE_CATALOG.values():
