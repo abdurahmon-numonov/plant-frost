@@ -255,6 +255,29 @@ def inject_css():
     st.markdown(CSS, unsafe_allow_html=True)
 
 
+def brand_logo():
+    """Place the Plant Frost wordmark at the upper-left of every page."""
+    logo = ASSETS / "plant-frost-logo.svg"
+    if not logo.exists():
+        return
+    encoded = base64.b64encode(logo.read_bytes()).decode("ascii")
+    uri = f"data:image/svg+xml;base64,{encoded}"
+    st.markdown(
+        f'<style>'
+        f'.pf-brand-logo{{position:fixed;top:10px;left:20px;z-index:999990;display:block;width:205px;'
+        f'height:auto;line-height:0}}'
+        f'.pf-brand-logo img{{display:block;width:100%;height:auto}}'
+        f'@media(max-width:800px){{.pf-brand-logo{{top:9px;left:12px;width:142px}}'
+        f'[data-testid="stTopNav"]{{left:50%!important;max-width:calc(100% - 300px)!important}}}}'
+        f'@media(max-width:520px){{.pf-brand-logo{{width:112px}}'
+        f'[data-testid="stTopNav"]{{max-width:calc(100% - 250px)!important;gap:6px!important}}}}'
+        f'</style>'
+        f'<a class="pf-brand-logo" href="/" aria-label="Plant Frost home">'
+        f'<img src="{uri}" alt="Plant Frost"></a>',
+        unsafe_allow_html=True,
+    )
+
+
 def photo_uri(key):
     """Base64 data URI for a supplied photo, or None if the file is not there yet."""
     path = ASSETS / PHOTOS[key]
