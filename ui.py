@@ -88,7 +88,10 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 
 /* ---------- top navigation (design guide): uppercase, bold, 1px letter spacing, navy ink; current page underlined */
 [data-testid="stHeader"] {{ position: relative; }}
-[data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 380px); justify-content: center !important; gap: 14px; }}
+[data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 380px); justify-content: center !important;
+  /* Space between menu items grows with the screen: 14px on a 1280px laptop, about 30px at 1366px, 40px from 1420px up.
+     On narrower screens the last items move into Streamlit's "more" menu. */
+  gap: clamp(14px, calc((100vw - 1220px) / 5), 40px); }}
 [data-testid="stTopNavLink"] {{ color: #1E3A2C !important; font-family: "Inter", sans-serif; font-weight: 700; font-size: .7rem; text-transform: uppercase;
   letter-spacing: 1px; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; background: none !important; white-space: nowrap;
   transition: color .25s ease, border-color .25s ease; }}
