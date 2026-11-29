@@ -106,6 +106,12 @@ All visible text goes through `from i18n import t`. Do not hardcode strings in v
 - Without the file, the hero shows a flat forest colour with faint contour lines.
 - Photos are supplied by the team. Photo hosts are not reachable from the build environment.
 
+## 7a. Satellite dashboard layout
+
+- The dashboard fills the whole page. It is not drawn inside a framed box (no border, rounded corners or inset margin).
+- `DARK_CSS` puts the dark background on the app itself (`.stApp:has(.st-key-sat_root)`), so the top navigation and
+  the language switch sit on the same dark surface and are recoloured there. Other pages keep the light look.
+
 ## 8. Current violations (to fix after approval, not now)
 
 | Rule                  | Where                                                              |

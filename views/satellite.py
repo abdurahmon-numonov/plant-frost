@@ -37,10 +37,28 @@ DARK_CSS = """
 <style>
 @keyframes satFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes satRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.block-container:has(.st-key-sat_root) { max-width: 1480px !important; }
-.st-key-sat_root { background: radial-gradient(1100px 480px at 15% -12%, #17305A 0%, #0A1426 55%, #08101E 100%);
-  color: #E6EEF8; border: 1px solid #1F3558; border-radius: 22px; padding: 18px 18px 24px;
-  animation: satFade .7s ease both; }
+/* The dashboard fills the whole screen instead of sitting in a framed box: the dark background is set on the app
+   itself (the top navigation included) and the content uses more of the screen width. */
+.stApp:has(.st-key-sat_root) { background: radial-gradient(1100px 480px at 15% -12%, #17305A 0%, #0A1426 55%, #08101E 100%); }
+.stApp:has(.st-key-sat_root) [data-testid="stHeader"] { background: transparent; }
+.block-container:has(.st-key-sat_root) { max-width: 1600px !important; padding-left: 32px; padding-right: 32px; }
+.st-key-sat_root { color: #E6EEF8; animation: satFade .7s ease both; }
+/* top navigation and language switch, recoloured for the dark page */
+.stApp:has(.st-key-sat_root) [data-testid="stTopNavLink"] { color: #C5D3E6 !important; }
+.stApp:has(.st-key-sat_root) [data-testid="stTopNavLink"] * { color: inherit !important; }
+.stApp:has(.st-key-sat_root) [data-testid="stTopNavLink"]:hover,
+.stApp:has(.st-key-sat_root) [data-testid="stTopNavLink"][aria-current="page"] { color: #F2F6FC !important; border-bottom-color: #7FD67E; }
+/* the "N more" menu on narrower screens and the menu button on phones */
+.stApp:has(.st-key-sat_root) :is([data-testid="stTopNavSection"], [data-testid="stExpandSidebarButton"]),
+.stApp:has(.st-key-sat_root) :is([data-testid="stTopNavSection"], [data-testid="stExpandSidebarButton"]) * { color: #C5D3E6 !important; }
+.stApp:has(.st-key-sat_root) .st-key-lang_pick [role="radiogroup"] { background: #0E1B2E; border-color: #24406B; }
+.stApp:has(.st-key-sat_root) .st-key-lang_pick [role="radiogroup"] > div { border-left-color: #24406B; }
+.stApp:has(.st-key-sat_root) .st-key-lang_pick [data-testid="stRadioOption"] p { color: #C5D3E6; }
+.stApp:has(.st-key-sat_root) .st-key-lang_pick [data-testid="stRadioOption"]:hover p { text-decoration-color: #7FD67E; }
+.stApp:has(.st-key-sat_root) .st-key-lang_pick [data-testid="stRadioOption"][data-selected="true"] { background: #7FD67E; }
+.stApp:has(.st-key-sat_root) .st-key-lang_pick [data-testid="stRadioOption"][data-selected="true"] p { color: #0A1426; }
+.stApp:has(.st-key-sat_root) .st-key-lang_pick [data-testid="stRadioOption"][data-selected="true"]:hover p { text-decoration-color: #0A1426; }
+.stApp:has(.st-key-sat_root) .st-key-lang_pick [data-testid="stRadioOption"]:has(input:focus-visible) { outline-color: #7FD67E; }
 .st-key-sat_root h1, .st-key-sat_root h2, .st-key-sat_root h3, .st-key-sat_root h4 { color: #F2F6FC; letter-spacing: -0.01em; }
 .st-key-sat_root p, .st-key-sat_root span, .st-key-sat_root label, .st-key-sat_root li, .st-key-sat_root small { color: #C5D3E6; }
 .st-key-sat_root .sat-muted { color: #8EA2BF; font-size: .86rem; }
@@ -77,7 +95,8 @@ DARK_CSS = """
 .st-key-sat_root [aria-selected="true"] p { color: #F2F6FC !important; }
 .st-key-sat_root .sat-warn { background: #3A2A12; border: 1px solid #6B4B1E; border-radius: 14px; padding: 12px 14px; }
 .sat-map-wrap iframe { border-radius: 14px; transition: opacity .6s ease; }
-@media (max-width: 800px) { .st-key-sat_root { padding: 12px; } .st-key-sat_root .sat-big { font-size: 1.7rem; } }
+@media (max-width: 800px) { .block-container:has(.st-key-sat_root) { padding-left: 16px; padding-right: 16px; }
+  .st-key-sat_root .sat-big { font-size: 1.7rem; } }
 @media (prefers-reduced-motion: reduce) { .st-key-sat_root, [class*="st-key-sat_card"] { animation: none !important; transition: none !important; } }
 </style>
 """
