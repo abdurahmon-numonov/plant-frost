@@ -1,11 +1,11 @@
 """All texts in three languages. Tuple index: 0 English, 1 O'zbekcha (Latin), 2 Русский.
 
-The Uzbek default is set in DEFAULT_LANG. Crop and region names live in core.py.
+English is the default language (DEFAULT_LANG = 0). Crop and region names live in core.py.
 """
 import streamlit as st
 
 LANGS = {"English": 0, "O'zbekcha": 1, "Русский": 2}
-DEFAULT_LANG = 1
+DEFAULT_LANG = 0
 
 MONTHS = (
     ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
