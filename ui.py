@@ -71,6 +71,21 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 .hero p {{ color: rgba(247,243,234,.9); font-size: 1.12rem; max-width: 620px; margin: 0 0 1.4rem; }}
 .eyebrow {{ font-size: .78rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--olive); }}
 .lead {{ font-size: 1.08rem; color: var(--muted); max-width: 68ch; margin: .4rem 0 0; }}
+.pf-page-hero {{ position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 248px;
+  margin: 8px 0 28px; padding: clamp(24px,4vw,40px); overflow: hidden; border-radius: 8px;
+  background-color: #1E3A2C; background-size: cover; background-position: center; color: #F7F3EA; }}
+.pf-page-hero::before {{ content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgba(10,25,16,.88), rgba(10,25,16,.34) 72%, rgba(10,25,16,.12)); }}
+.pf-page-hero .pf-page-hero__inner {{ max-width: 760px; }}
+.pf-page-hero .eyebrow {{ color: #CFE37A; }}
+.pf-page-hero h1 {{ color: #FFFFFF; font-size: clamp(2rem,4vw,3.2rem); margin: 8px 0 10px; }}
+.pf-page-hero p {{ color: rgba(255,255,255,.88); max-width: 680px; font-size: 1rem; margin: 0; }}
+.pf-page-hero--dark {{ min-height: 196px; margin: 0 0 24px; border: 1px solid rgba(155,175,197,.16); }}
+.pf-page-hero--dark::before {{ background: linear-gradient(90deg, rgba(8,15,29,.94), rgba(8,15,29,.58) 70%, rgba(8,15,29,.34)); }}
+.pf-page-hero--dark h1 {{ color: #F1F5FA; }}
+.pf-page-hero--dark p {{ color: #9BAFC5; }}
+@media (max-width: 640px) {{ .pf-page-hero {{ min-height: 220px; margin-bottom: 22px; }} }}
+
 .note {{ font-size: .86rem; color: var(--muted); }}
 .card-tile {{ background: #FFFDF8; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; height: 100%; }}
 
@@ -266,6 +281,35 @@ def bg_style(key, fallback=C["forest"]):
            + "</g></svg>")
     enc = base64.b64encode(svg.encode()).decode()
     return f"background-color:{fallback};background-image:url('data:image/svg+xml;base64,{enc}');"
+
+
+
+def page_hero(title, subtitle="", photo="valley", *, dark=False):
+    """Consistent photo-led header for secondary pages; falls back gracefully if an asset is absent."""
+    uri = photo_uri(photo)
+    style = f"background-image:url('{uri}');" if uri else ""
+    variant = " pf-page-hero--dark" if dark else ""
+    sub = f'<p>{escape(subtitle)}</p>' if subtitle else ""
+    st.markdown(
+        f'<section class="pf-page-hero{variant}" style="{style}"><div class="pf-page-hero__inner">'
+        f'<div class="eyebrow">PLANT + FROST · FIELD INTELLIGENCE</div>'
+        f'<h1>{escape(title)}</h1>{sub}</div></section>',
+        unsafe_allow_html=True,
+    )
+
+
+def photo_panel(photo, label="", height=180):
+    """Small editorial image panel using a repository asset."""
+    uri = photo_uri(photo)
+    if not uri:
+        return
+    st.markdown(
+        f'<div style="height:{int(height)}px;border-radius:6px;overflow:hidden;position:relative;'
+        f'background:#1E3A2C url(\'{uri}\') center/cover no-repeat">'
+        f'<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,25,16,.62),transparent 68%)"></div>'
+        f'<div style="position:absolute;left:16px;bottom:14px;color:#fff;font-weight:700">{escape(label)}</div></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def section_head(eyebrow, title, lead=None):

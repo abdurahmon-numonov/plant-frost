@@ -106,11 +106,7 @@ def _card(i, r, season, water):
 
 
 def render():
-    st.markdown(
-        f'<h1 style="margin-bottom:4px">{t("rc_title")}</h1>'
-        f'<p class="lead" style="margin-top:0">{t("rc_intro")}</p>',
-        unsafe_allow_html=True,
-    )
+    ui.page_hero(t("rc_title"), t("rc_intro"), photo="cotton")
 
     names = list(REGIONS)
     current = st.session_state.get("region", "Fergana")
