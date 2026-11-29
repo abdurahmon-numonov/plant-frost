@@ -8,6 +8,7 @@ import streamlit as st
 import ui
 from crop_art import crop_icon
 from core import CROPS, REGIONS, load_region, score_crops
+from crop_data import CROP_EVIDENCE, SOURCE_CATALOG
 from i18n import fmt_date, lang, t
 
 SOILS = ["unknown", "sandy", "loam", "clay", "salty"]
@@ -98,7 +99,6 @@ def _card(i, r, season, water):
             f'<div><span>💧 {t("rc_water_req")}</span><b>{c["water_mm"]} mm</b></div>'
             f'<div class="block"><span>🌡️ {t("rc_temp")}</span><b>{t("rc_temp_t", t=c["frost_temp"], h=c["heat_limit"])}</b></div>'
             f'<div class="block"><span>🧪 {t("rc_soil_c")}</span><b>{t("rc_soil_t2", s=c["salt_tol"], r=r.get("region_salt", "—"))}</b></div>'
-            f'<div><span>{t("income")}</span><b>{ui.stars(int(r["income"]))}</b></div>'
             f'</div>'
             f'<div style="margin-top:8px"><div class="eyebrow">{t("rc_risks")}</div>'
             f'<ul style="margin:4px 0 0 18px;color:#5F6358;font-size:.95rem;padding:0">{risks}</ul></div>',
@@ -177,4 +177,34 @@ def render():
             r["region_salt"] = {0: t("r_low"), 1: t("r_mod"), 2: t("r_high")}[salt]
             with col.container(border=True, key=f"card_rec_{r['key']}"):
                 _card(idx, r, advice["season"], advice["water"])
+
+    with st.expander("Scientific references and data limitations"):
+        st.warning(
+            "This is an experimental climate-screening tool, not a validated agronomic prescription. "
+            "Frost thresholds, heat limits and planting windows in the current model are provisional. "
+            "Regional salinity labels are not soil measurements. Do not use the score alone to make farm decisions."
+        )
+        st.markdown("**Verified reference parameters**")
+        for crop_key, evidence in CROP_EVIDENCE.items():
+            crop_name = CROPS[crop_key]["names"][lang()]
+            sal = evidence.get("salinity")
+            kc = evidence.get("kc")
+            parts = []
+            if sal and sal.get("threshold_ec") is not None:
+                parts.append(
+                    f"Salinity threshold: {sal['threshold_ec']} dS/m ECe "
+                    f"(basis: {sal['basis']}; slope: {sal.get('slope')}% per dS/m)."
+                )
+            else:
+                parts.append("No numeric yield-threshold value included; not inferred.")
+            if kc and kc.get("mid") is not None:
+                parts.append(
+                    f"FAO-56 Kc (initial/mid/end): {kc.get('initial')} / {kc.get('mid')} / {kc.get('end')}."
+                )
+            else:
+                parts.append("Crop-coefficient profile not yet populated.")
+            st.markdown(f"**{crop_name}.** " + " ".join(parts))
+        st.markdown("**Primary references**")
+        for source in SOURCE_CATALOG.values():
+            st.markdown(f"- [{source['title']}]({source['url']}) — {source['scope']}")
     ui.footer()
