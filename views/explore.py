@@ -165,7 +165,7 @@ def _crop_row(i, r):
     return (f'<div><div class="ex-rank">{i + 1}</div><div class="ex-art">{crop_icon(r["key"], 72, name)}</div>'
             f'<div>{ui.circle(r["final"], size=64, stroke=7)}</div>'
             f'<div><div class="crop-name">{escape(name)}</div>'
-            f'<div class="note">{escape(t(CAT_KEY[c["cat"]]))} · {escape(t("income"))}: {ui.stars(int(r["income"]))}</div></div>'
+            f'<div class="note">{escape(t(CAT_KEY[c["cat"]]))} · Experimental climate screening</div></div>'
             f'<div class="ex-bars">{bars}</div></div>')
 
 
