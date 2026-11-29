@@ -8,6 +8,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
+import icons
 from core import CONTACT, doy_of, doy_to_date
 from i18n import fmt_date, t, weekday
 
@@ -195,6 +196,43 @@ html.js-reveal [class*="st-key-rv_"]:not(.in-view) {{ opacity: 0; transform: tra
 .stTabs [aria-selected="true"] p {{ color: #F7F3EA !important; }}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {{ display: none; }}
 label, .stSelectbox label, .stNumberInput label, .stRadio label {{ font-weight: 600 !important; }}
+
+/* ---------- dropdowns (every st.selectbox on the site). One surface: the arrow sits inside the field, drawn as the
+   Lucide chevron-down. The colours are variables, so a page can recolour every dropdown at once
+   (the satellite dashboard sets dark values). Streamlit 1.5x+ DOM: .react-aria-ComboBox > [role=group] > input + button */
+:root {{ --sel-bg: #FFFFFF; --sel-text: #1D2620; --sel-border: #D5DFE8; --sel-border-hover: #9AAA9F; --sel-focus: #1F5135;
+        --sel-ring: rgba(31, 81, 53, .16); --sel-icon: #1E3A2C; --sel-menu-bg: #FFFFFF; --sel-option-hover: #F1ECE0;
+        --sel-option-text: #1D2620; --sel-option-selected: #1F5135; }}
+[data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"] {{ position: relative; display: flex; align-items: center;
+  box-sizing: border-box; height: 40px; min-height: 40px; padding: 0; background: var(--sel-bg) !important;
+  border: 1px solid var(--sel-border) !important; border-radius: 4px; overflow: hidden;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }}
+[data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"]:hover {{ border-color: var(--sel-border-hover) !important; }}
+[data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"]:focus-within {{ border-color: var(--sel-focus) !important;
+  box-shadow: 0 0 0 3px var(--sel-ring); }}
+[data-testid="stSelectbox"] input[role="combobox"] {{ flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; border: 0 !important;
+  background: transparent !important; color: var(--sel-text) !important; -webkit-text-fill-color: var(--sel-text);
+  font-family: "Inter", sans-serif; font-size: .9rem; font-weight: 500; padding: 0 40px 0 12px !important;
+  text-overflow: ellipsis; cursor: pointer; outline: none; }}
+[data-testid="stSelectbox"] button[aria-haspopup="listbox"] {{ position: absolute; top: 0; right: 0; bottom: 0; width: 40px;
+  margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; border: 0 !important;
+  border-radius: 0; background: transparent !important; color: var(--sel-icon) !important; cursor: pointer; }}
+[data-testid="stSelectbox"] button[aria-haspopup="listbox"] svg {{ display: none; }}
+[data-testid="stSelectbox"] button[aria-haspopup="listbox"]::after {{ content: ""; width: 16px; height: 16px;
+  background-color: currentColor; -webkit-mask: {icons.mask("chevron-down")} center / 16px no-repeat;
+  mask: {icons.mask("chevron-down")} center / 16px no-repeat; transition: transform .2s ease; }}
+[data-testid="stSelectbox"] button[aria-expanded="true"]::after {{ transform: rotate(180deg); }}
+[data-testid="stSelectbox"]:has([aria-disabled="true"], input:disabled) .react-aria-ComboBox > [role="group"] {{ opacity: .55; }}
+/* the open list */
+[data-testid="stSelectboxVirtualDropdown"] {{ background: var(--sel-menu-bg) !important; border: 1px solid var(--sel-border) !important;
+  border-radius: 4px !important; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="listbox"] {{ background: transparent !important; padding: 4px 0; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] {{ background: transparent !important; color: var(--sel-option-text) !important;
+  font-family: "Inter", sans-serif; font-size: .9rem; cursor: pointer; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] * {{ color: inherit !important; background: transparent !important; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused="true"],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover {{ background: var(--sel-option-hover) !important; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-selected="true"] {{ color: var(--sel-option-selected) !important; font-weight: 600; }}
 
 @media (max-width: 800px) {{
   .hero {{ min-height: 460px; background-position: 62% center; }}
