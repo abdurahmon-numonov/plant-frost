@@ -62,8 +62,7 @@ CARD_CSS = """
 def _checks(r):
     return [("s_frost", r["risk"] <= 0.3, "w_frost_ok" if r["risk"] <= 0.3 else "w_frost_bad"),
             ("s_water", r["water"] >= 80, "w_water_ok" if r["water"] >= 80 else "w_water_bad"),
-            ("s_heat", r["heat"] >= 80, "w_heat_ok" if r["heat"] >= 80 else "w_heat_bad"),
-            ("s_salt", r["salt"] >= 90, "w_salt_ok" if r["salt"] >= 90 else "w_salt_bad")]
+            ("s_heat", r["heat"] >= 80, "w_heat_ok" if r["heat"] >= 80 else "w_heat_bad")]
 
 
 def _verdict(score):
@@ -88,17 +87,17 @@ def _card(i, r, season, water):
         f'<span class="ad-verdict" style="--c:{color}">{escape(t(verdict))}</span></div>'
         f'<div>{ui.circle(r["final"], size=72, stroke=7)}</div></div>'
         f'<div class="ad-chips">{chips}</div>'
-        f'<div class="ad-facts"><span>📅 <b>{_period(key, season)}</b></span>'
-        f'<span>💧 <b>{c["water_mm"]} mm</b></span></div>',
+        f'<div class="ad-facts"><span>📅 <b>Indicative window: {_period(key, season)}</b></span>'
+        f'<span>💧 <b>Provisional estimate: ~{c["water_mm"]} mm</b></span></div>',
         unsafe_allow_html=True)
     with st.expander(t("rc_more")):
         risks = "".join(f"<li>{x}</li>" for x in _risks(r))
         st.markdown(
             f'<div class="facts">'
-            f'<div><span>📅 {t("rc_period")}</span><b>{_period(key, season)}</b></div>'
-            f'<div><span>💧 {t("rc_water_req")}</span><b>{c["water_mm"]} mm</b></div>'
-            f'<div class="block"><span>🌡️ {t("rc_temp")}</span><b>{t("rc_temp_t", t=c["frost_temp"], h=c["heat_limit"])}</b></div>'
-            f'<div class="block"><span>🧪 {t("rc_soil_c")}</span><b>{t("rc_soil_t2", s=c["salt_tol"], r=r.get("region_salt", "—"))}</b></div>'
+            f'<div><span>📅 Indicative planting window</span><b>{_period(key, season)}</b></div>'
+            f'<div><span>💧 Provisional seasonal estimate</span><b>~{c["water_mm"]} mm</b></div>'
+            f'<div class="block"><span>🌡️ Provisional temperature thresholds</span><b>{t("rc_temp_t", t=c["frost_temp"], h=c["heat_limit"])}</b></div>'
+            f'<div class="block"><span>🧪 Salinity assessment</span><b>Not scored: measured soil ECe required</b></div>'
             f'</div>'
             f'<div style="margin-top:8px"><div class="eyebrow">{t("rc_risks")}</div>'
             f'<ul style="margin:4px 0 0 18px;color:#5F6358;font-size:.95rem;padding:0">{risks}</ul></div>',
@@ -162,6 +161,12 @@ def render():
                 f'<p class="note" style="margin-top:6px">{t("rc_demo")}</p></div>', unsafe_allow_html=True)
     if offline:
         st.caption("⚠️ " + t("offline"))
+    st.warning(
+        "Experimental screening only: the current frost, heat, seasonal-water and planting-window parameters "
+        "are provisional estimates, not verified Uzbekistan-specific crop recommendations. Salinity is excluded "
+        "from the score because regional labels are not soil tests. Use the linked sources and obtain local "
+        "agronomic/soil-test confirmation before making planting decisions."
+    )
     if ranked.empty:
         st.info(t("rc_none"))
         ui.footer()
