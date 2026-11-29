@@ -26,26 +26,32 @@ TICKS = (0, 10, 20, 30)
 NO_DATA = "#2A302B"
 
 CSS = """
-.pf-map { position: relative; background: transparent; border: 0; border-radius: 0; padding: 0;
-  color: #5F6358; font-family: "Inter", "Segoe UI", system-ui, sans-serif; overflow: visible; }
-.pf-map svg { display: block; width: 100%; height: auto; max-height: 60vh; overflow: visible; }
-.pf-hint { position: absolute; top: 16px; left: 16px; font-size: 12px; font-weight: 600; letter-spacing: .12em;
-  text-transform: uppercase; color: rgba(247, 243, 234, .72); }
-.pf-region { stroke: #0C1910; stroke-width: 1.2; stroke-linejoin: round; cursor: pointer; outline: none;
-  transition: filter .2s ease; }
+.pf-map { position: relative; width: 100%; background: transparent; border: 0; border-radius: 0; padding: 0;
+  color: #5F6358; font-family: "Inter", sans-serif; overflow: visible; }
+.pf-map svg { display: block; width: 100%; height: auto; max-height: 68vh; overflow: visible;
+  filter: drop-shadow(0 12px 14px rgba(29,38,32,.12)); }
+.pf-hint { position: relative; top: auto; left: auto; display: inline-flex; align-items: center; gap: 8px;
+  margin: 4px 0 12px; font-size: 11px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: #55622F; }
+.pf-hint::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8EAD4F; }
+.pf-region { stroke: #F7F3EA; stroke-width: 2.1; stroke-linejoin: round; cursor: pointer; outline: none;
+  transition: filter .2s ease, stroke-width .2s ease; }
 .pf-region:hover, .pf-region.is-hot { filter: brightness(1.3) saturate(1.1); }
 .pf-outline { fill: none; pointer-events: none; stroke-linejoin: round; }
-.pf-outline.sel { stroke: #CFE37A; stroke-width: 2.5; }
-.pf-outline.hot { stroke: #F7F3EA; stroke-width: 2; }
-.pf-outline.focus { stroke: #F7F3EA; stroke-width: 3; stroke-dasharray: 6 4; }
-.pf-label { fill: #F7F3EA; font-weight: 700; text-anchor: middle; dominant-baseline: central; cursor: pointer;
-  paint-order: stroke; stroke: rgba(12, 25, 16, .9); stroke-width: 3px; stroke-linejoin: round; user-select: none; }
+.pf-region:hover, .pf-region.is-hot { stroke: #FFFFFF; stroke-width: 3.2; filter: brightness(1.22) saturate(1.12); }
+.pf-outline.sel { stroke: #CFE37A; stroke-width: 5; }
+.pf-outline.hot { stroke: #FFFFFF; stroke-width: 3.5; }
+.pf-outline.focus { stroke: #FFFFFF; stroke-width: 4; stroke-dasharray: 7 4; }
+.pf-label { fill: #FFFFFF; font-weight: 700; text-anchor: middle; dominant-baseline: central; cursor: pointer;
+  paint-order: stroke; stroke: rgba(12, 25, 16, .95); stroke-width: 3.6px; stroke-linejoin: round; user-select: none; }
 .pf-map.is-narrow .pf-label.small { display: none; }
 .pf-tip { position: absolute; z-index: 2; pointer-events: none; max-width: 260px; padding: 8px 12px; border-radius: 8px;
-  background: #F7F3EA; color: #1D2620; font-size: 13px; line-height: 1.35; box-shadow: 0 4px 16px rgba(0, 0, 0, .06); }
+  background: #FFFFFF; border: 1px solid #E2D9C4; color: #1D2620; font-size: 13px; line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(29,38,32,.14); }
 .pf-tip b { display: block; font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-size: 15px; }
-.pf-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; font-size: 12px;
-  color: rgba(247, 243, 234, .8); }
+.pf-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0 auto 8px;
+  font-size: 12px; font-weight: 600; color: #5F6358; }
+.pf-scale { width: 260px; }
 .pf-scale { position: relative; width: 240px; max-width: 100%; padding-bottom: 16px; }
 .pf-ramp { height: 8px; border-radius: 4px; }
 .pf-tick { position: absolute; top: 12px; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
@@ -76,7 +82,7 @@ export default function ({ data, parentElement, setTriggerValue }) {
   const tip = document.createElement("div");
   tip.className = "pf-tip";
   tip.hidden = true;
-  host.append(svg, tip);
+  host.append(hint, svg, tip);
 
   const pick = (r) => setTriggerValue("region", r.name);
   let current = null;
