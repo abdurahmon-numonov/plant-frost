@@ -8,8 +8,7 @@ from i18n import t
 
 
 def render():
-    st.markdown(f'<h1 style="margin-bottom:4px">{t("me_title")}</h1>'
-                f'<p class="lead" style="margin-top:0">{t("me_intro")}</p>', unsafe_allow_html=True)
+    ui.page_hero(t("me_title"), t("me_intro"), photo="irrigation")
 
     cols = st.columns(4, gap="medium")
     for i, (col, k) in enumerate(zip(cols, ["st1", "st2", "st3", "st4"]), start=1):
