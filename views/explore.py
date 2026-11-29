@@ -112,13 +112,23 @@ def _back():
 
 # ---------------------------------------------------------------- step 1: the map
 def _map_view():
-    st.markdown(f'<h1 style="margin-bottom:4px">{t("ex_title")}</h1>'
-                f'<p class="lead" style="margin:0 0 16px">{t("ex_intro")}</p>', unsafe_allow_html=True)
+    ui.page_hero(t("ex_title"), t("ex_intro"), photo="valley")
     saved = saved_season_rain()
     shares = {name: rain_share(saved[name], TYPICAL_NEED) if name in saved else None for name in REGIONS}
     notes = {name: t("map_tip", p=round(s)) if s is not None else t("map_nodata") for name, s in shares.items()}
     regionmap.render(shares, notes, key="ex_map", on_click=_on_map_click, selected=st.session_state.get("region"),
                      title=t("ex_title"), hint=t("map_hint"), legend=t("map_legend"))
+    available = [v for v in shares.values() if v is not None]
+    if available:
+        high = max(shares, key=lambda k: shares[k] if shares[k] is not None else -1)
+        low = min(shares, key=lambda k: shares[k] if shares[k] is not None else 999)
+        cols = st.columns(3, gap="large")
+        for col, value, label in zip(cols, [f"{len(REGIONS)}", f"{max(available):.0f}%", f"{min(available):.0f}%"],
+                                     [t("ex_list"), high, low]):
+            with col:
+                st.markdown(f'<div style="border-top:1px solid #D8D1BE;padding:12px 0 4px">'
+                            f'<div class="stat">{escape(value)}</div><div class="stat-label">{escape(label)}</div></div>',
+                            unsafe_allow_html=True)
     col, _ = st.columns([1, 2])
     col.selectbox(t("ex_list"), list(REGIONS), index=None, placeholder=t("pick_region"), key="ex_pick",
                   on_change=_on_list_pick)
