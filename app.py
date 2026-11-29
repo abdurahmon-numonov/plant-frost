@@ -17,6 +17,7 @@ choice = st.radio("Language", list(LANGS), index=DEFAULT_LANG, key="lang_pick", 
                   format_func=LANG_CODES.get, label_visibility="collapsed")
 st.session_state["lang"] = LANGS[choice]
 ui.inject_css()
+ui.brand_logo()
 
 pages = {
     "home": st.Page(home.render, title=t("nav_home"), url_path="home", default=True),
