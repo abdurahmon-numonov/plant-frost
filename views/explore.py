@@ -11,6 +11,7 @@ from html import escape
 import streamlit as st
 
 import regionmap
+from crop_art import crop_icon
 import ui
 from core import (CROPS, REGIONS, TYPICAL_NEED, frost_stats, load_region, rain_share, saved_season_rain,
                   score_crops)
@@ -53,7 +54,7 @@ CSS = """
 @media (max-width: 640px) { .st-key-ex_choice [role="radiogroup"] { grid-template-columns: 1fr; } }
 
 /* suitable crops: one ranked list */
-.ex-list > div { display: grid; grid-template-columns: 24px 64px minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; align-items: center;
+.ex-list > div { display: grid; grid-template-columns: 24px 72px 64px minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; align-items: center;
   padding: 16px 0; border-top: 1px dashed var(--line); }
 .ex-list > div:first-child { border-top: 0; padding-top: 8px; }
 .ex-rank { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--olive); }
@@ -61,7 +62,7 @@ CSS = """
 .ex-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
 .ex-bars .bar-row { margin-top: 4px; }
 .facts span small { display: block; font-size: .8rem; }
-@media (max-width: 800px) { .ex-list > div { grid-template-columns: 24px 56px minmax(0, 1fr); } .ex-bars { grid-column: 1 / -1; } }
+@media (max-width: 800px) { .ex-list > div { grid-template-columns: 24px 64px 56px minmax(0, 1fr); } .ex-bars { grid-column: 1 / -1; } }
 
 /* water percentage */
 .ex-big { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 800; font-size: clamp(3.5rem, 7vw, 5rem);
@@ -73,7 +74,11 @@ CSS = """
 .ex-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
 .ex-wrow { padding: 16px 0; border-top: 1px dashed var(--line); }
 .ex-wlist .ex-wrow:first-child { border-top: 0; padding-top: 8px; }
-.ex-wrow .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 8px; }
+.ex-wrow .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; }
+.ex-wrow .top > span:first-child { display: flex; align-items: center; gap: 8px; }
+.ex-art svg { transition: transform .3s ease; }
+.ex-list > div:hover .ex-art svg { transform: translateY(-4px) scale(1.06); }
+@media (max-width: 800px) { .ex-art svg { width: 64px; height: 64px; } }
 </style>
 """
 
@@ -156,8 +161,10 @@ def _crop_row(i, r):
     c = CROPS[r["key"]]
     bars = "".join(ui.bar(t(label), r[col]) for label, col in
                    (("s_frost", "frost"), ("s_heat", "heat"), ("s_water", "water"), ("s_salt", "salt")))
-    return (f'<div><div class="ex-rank">{i + 1}</div><div>{ui.circle(r["final"], size=64, stroke=7)}</div>'
-            f'<div><div class="crop-name">{escape(c["names"][lang()])}</div>'
+    name = c["names"][lang()]
+    return (f'<div><div class="ex-rank">{i + 1}</div><div class="ex-art">{crop_icon(r["key"], 72, name)}</div>'
+            f'<div>{ui.circle(r["final"], size=64, stroke=7)}</div>'
+            f'<div><div class="crop-name">{escape(name)}</div>'
             f'<div class="note">{escape(t(CAT_KEY[c["cat"]]))} · {escape(t("income"))}: {ui.stars(int(r["income"]))}</div></div>'
             f'<div class="ex-bars">{bars}</div></div>')
 
@@ -217,7 +224,8 @@ def _water(ranked, rain):
         for r in sorted(ranked.to_dict("records"), key=lambda r: r["need"]):
             share = round(rain_share(rain, r["need"]))
             rows.append(f'<div class="ex-wrow"><div class="top">'
-                        f'<span class="crop-name" style="font-size:1.1rem">{escape(CROPS[r["key"]]["names"][lang()])}</span>'
+                        f'<span>{crop_icon(r["key"], 40)}<span class="crop-name" style="font-size:1.1rem">'
+                        f'{escape(CROPS[r["key"]]["names"][lang()])}</span></span>'
                         f'<span class="note">{t("wa_needs", w=r["need"])}</span></div>'
                         + _split(share, thin=True)
                         + f'<div class="note" style="margin-top:8px">'
