@@ -182,8 +182,8 @@ def _crops(ranked, hist, july_max, rain, salt):
                 f'<div><span>{t("ex_temp")}</span><b>{july_max:.1f}°C</b></div>'
                 f'<div><span>{t("ex_frost")}<small>−1.5°C</small></span><b>{ui.doy_text(median)}</b></div>'
                 f'<div><span>{t("ex_rain")}</span><b>{rain:.0f} mm</b></div>'
-                f'<div><span>{t("ex_soil")}</span><b>{t(SALT_KEY[salt])}</b></div></div>'
-                f'<div class="note" style="margin:16px 0 0">{t("ex_soil_t")}</div>', unsafe_allow_html=True)
+                f'<div><span>{t("ex_soil")}</span><b>Not measured</b></div></div>'
+                f'<div class="note" style="margin:16px 0 0">Regional salinity is not measured. A soil ECe test is required for field-specific assessment.</div>', unsafe_allow_html=True)
     with right:
         rows = "".join(_crop_row(i, r) for i, r in enumerate(ranked.to_dict("records")))
         with st.container(border=True, key="card_ex_crops"):
