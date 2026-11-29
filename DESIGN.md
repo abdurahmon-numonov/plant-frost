@@ -81,6 +81,7 @@ Reuse these real components. Do not hand-roll them.
 | Charts                    | `ui.forecast_chart`, `ui.history_chart`, `ui.ranking_chart`, `ui.factors_chart` | `ui.py` |
 | Footer                    | `ui.footer()`                                         | `ui.py`                    |
 | Region / crop pickers     | `ui.pick_region(key, label)`, `ui.pick_crop(key, label)` | `ui.py`                 |
+| Clickable region map      | `regionmap.render(shares, notes, key=..., on_click=...)` | `regionmap.py`          |
 | Photo background          | `ui.bg_style("hero")`                                 | `ui.py`                    |
 | Threat card pattern       | `_threat_card(th)`                                    | `views/alerts.py`          |
 | Crop card pattern         | `_card(i, r, season, water)`                          | `views/advisor.py`         |

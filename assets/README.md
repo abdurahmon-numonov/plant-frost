@@ -17,3 +17,9 @@ Use only photos you have the right to use. Free sources such as Unsplash or Pexe
 Write the photo credits (author and site) in the team's notes; the app does not show them yet.
 
 Until a file is here, its block shows a flat forest colour with faint contour lines.
+
+## Region map
+
+`uz_regions.geojson` holds the outlines of the 13 regions for the map on the Explore page. Source: Natural Earth
+1:10m admin-1 (public domain). Tashkent city is merged into Tashkent region and the outlines are simplified.
+Rebuild it with `python make_region_map.py`.

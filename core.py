@@ -74,6 +74,9 @@ CROPS = {
 
 LEVELS = ["low", "moderate", "high", "critical"]
 
+# Water a "typical" crop needs in a season (mm): the average of the crop table. Used for the region water share.
+TYPICAL_NEED = sum(c["water_mm"] for c in CROPS.values()) / len(CROPS)
+
 
 # ---------------------------------------------------------------- weather download
 def fetch_json(url, params, key):
@@ -158,11 +161,37 @@ def frost_stats(hist, temp, check_md):
     return doys, safe_doy, median_doy, risk
 
 
+def season_rain(hist):
+    """Average rain from April to September, mm per year."""
+    grow = hist[hist.date.dt.month.between(4, 9)]
+    return grow.groupby(grow.date.dt.year)["rain"].sum().mean()
+
+
+def rain_share(rain, need):
+    """Per cent (0-100) of a water need that the rain covers."""
+    return clamp(100 * rain / need) if need else 0.0
+
+
+@st.cache_data(show_spinner=False)
+def saved_season_rain():
+    """Apr-Sep rain for every region from the saved history in cache/, without downloading anything.
+    The history covers a fixed period (HIST_START to HIST_END), so the saved copy matches the live data.
+    Used to colour the map; a region without a saved copy is left out."""
+    out = {}
+    for name, (la, lo, _) in REGIONS.items():
+        f = CACHE / f"hist_{la:.2f}_{lo:.2f}.json"
+        try:
+            hist = _frame(json.loads(f.read_text())["daily"]).dropna(subset=["tmin", "tmax"])
+            out[name] = float(season_rain(hist))
+        except Exception:
+            continue
+    return out
+
+
 def score_crops(hist, salt_risk, extra_water=0.0, cats=None, season=None):
     """Score every crop for one place. extra_water = mm the farmer can add this season."""
     july_max = hist[hist.date.dt.month == 7]["tmax"].mean()
-    grow = hist[hist.date.dt.month.between(4, 9)]
-    rain = grow.groupby(grow.date.dt.year)["rain"].sum().mean()
+    rain = season_rain(hist)
     rows = []
     for key, c in CROPS.items():
         if season and season not in c["sow"]:
