@@ -4,3 +4,7 @@ requests
 plotly
 folium
 streamlit-folium
+rasterio
+shapely
+pyproj
+mgrs
