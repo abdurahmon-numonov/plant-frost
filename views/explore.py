@@ -114,6 +114,7 @@ def _back():
 def _map_view():
     st.markdown(f'<h1 style="margin-bottom:4px">{t("ex_title")}</h1>'
                 f'<p class="lead" style="margin:0 0 16px">{t("ex_intro")}</p>', unsafe_allow_html=True)
+    st.caption("Indicative climate screening only. The current crop-water totals are provisional estimates, not FAO-56 ETc or measured irrigation requirements.")
     saved = saved_season_rain()
     shares = {name: rain_share(saved[name], TYPICAL_NEED) if name in saved else None for name in REGIONS}
     notes = {name: t("map_tip", p=round(s)) if s is not None else t("map_nodata") for name, s in shares.items()}
@@ -160,7 +161,7 @@ def _region_view(region):
 def _crop_row(i, r):
     c = CROPS[r["key"]]
     bars = "".join(ui.bar(t(label), r[col]) for label, col in
-                   (("s_frost", "frost"), ("s_heat", "heat"), ("s_water", "water"), ("s_salt", "salt")))
+                   (("s_frost", "frost"), ("s_heat", "heat"), ("s_water", "water")))
     name = c["names"][lang()]
     return (f'<div><div class="ex-rank">{i + 1}</div><div class="ex-art">{crop_icon(r["key"], 72, name)}</div>'
             f'<div>{ui.circle(r["final"], size=64, stroke=7)}</div>'
@@ -234,6 +235,7 @@ def _water(ranked, rain):
             st.markdown(f'<div class="eyebrow">{t("wa_crops")}</div><div class="ex-wlist">' + "".join(rows) + "</div>",
                         unsafe_allow_html=True)
     st.caption(t("wa_note"))
+    st.caption("This comparison uses provisional seasonal totals. It is not a field irrigation schedule; FAO-56 Kc profiles are documented separately and are not yet used in this calculation.")
 
 
 def render():
