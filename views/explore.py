@@ -123,8 +123,8 @@ def _map_view():
         high = max(shares, key=lambda k: shares[k] if shares[k] is not None else -1)
         low = min(shares, key=lambda k: shares[k] if shares[k] is not None else 999)
         cols = st.columns(3, gap="large")
-        for col, value, label in zip(cols, [f"{len(REGIONS)}", f"{max(available):.0f}%", f"{min(available):.0f}%"],
-                                     [t("ex_list"), high, low]):
+        labels = [t("ex_stat_regions"), t("ex_stat_high", r=high), t("ex_stat_low", r=low)]
+        for col, value, label in zip(cols, [f"{len(REGIONS)}", f"{max(available):.0f}%", f"{min(available):.0f}%"], labels):
             with col:
                 st.markdown(f'<div style="border-top:1px solid #D8D1BE;padding:12px 0 4px">'
                             f'<div class="stat">{escape(value)}</div><div class="stat-label">{escape(label)}</div></div>',

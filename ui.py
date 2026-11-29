@@ -292,7 +292,7 @@ def page_hero(title, subtitle="", photo="valley", *, dark=False):
     sub = f'<p>{escape(subtitle)}</p>' if subtitle else ""
     st.markdown(
         f'<section class="pf-page-hero{variant}" style="{style}"><div class="pf-page-hero__inner">'
-        f'<div class="eyebrow">PLANT + FROST · FIELD INTELLIGENCE</div>'
+        f'<div class="eyebrow">PLANT + FROST · {escape(t("brand_sub"))}</div>'
         f'<h1>{escape(title)}</h1>{sub}</div></section>',
         unsafe_allow_html=True,
     )
