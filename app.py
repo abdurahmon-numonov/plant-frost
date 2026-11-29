@@ -6,17 +6,15 @@ Pages live in views/. Shared text is in i18n.py, the science in core.py, the loo
 import streamlit as st
 
 import ui
-from i18n import DEFAULT_LANG, LANGS, t
+from i18n import DEFAULT_LANG, LANG_CODES, LANGS, t
 from views import advisor, alerts, explore, home, method, satellite
 
 st.set_page_config(page_title="Plant + Frost", page_icon="🌱", layout="wide",
                    initial_sidebar_state="collapsed")
 
-# Language switch sits at the top of every page, always visible (the sidebar starts collapsed).
-_, lang_col = st.columns([3, 2])
-with lang_col:
-    choice = st.radio("Language", list(LANGS), index=DEFAULT_LANG, key="lang_pick",
-                      horizontal=True, label_visibility="collapsed")
+# Language switch: three boxes (EN, UZ, RU). ui.py pins it to the top-right corner of every page.
+choice = st.radio("Language", list(LANGS), index=DEFAULT_LANG, key="lang_pick", horizontal=True,
+                  format_func=LANG_CODES.get, label_visibility="collapsed")
 st.session_state["lang"] = LANGS[choice]
 ui.inject_css()
 

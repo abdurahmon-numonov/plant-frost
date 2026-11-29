@@ -8,6 +8,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
+import icons
 from core import CONTACT, doy_of, doy_to_date
 from i18n import fmt_date, t, weekday
 
@@ -40,7 +41,8 @@ CSS = f"""
 html, body, .stApp {{ font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink); }}
 .stApp {{ background: var(--off); }}
 .block-container {{ max-width: 1200px; padding-top: 1.2rem; padding-bottom: 2rem; }}
-.stDeployButton {{ display: none; }}
+/* Hide the top-right toolbar buttons (Share, favourite, edit, GitHub, Deploy, the ⋮ menu). The page navigation lives in the same toolbar, so only these are hidden. */
+.stDeployButton, [data-testid="stAppDeployButton"], [data-testid="stToolbarActions"], [data-testid="stToolbarActionButton"], [data-testid="stMainMenu"] {{ display: none !important; }}
 h1, h2, h3, .serif {{ font-family: "Plus Jakarta Sans", Inter, sans-serif; letter-spacing: -0.01em; color: var(--ink); }}
 h1 {{ font-size: clamp(2.2rem, 4.2vw, 3.4rem); line-height: 1.08; text-wrap: balance; }}
 h2 {{ font-size: clamp(1.7rem, 2.8vw, 2.4rem); line-height: 1.15; text-wrap: balance; }}
@@ -72,21 +74,50 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 .note {{ font-size: .86rem; color: var(--muted); }}
 .card-tile {{ background: #FFFDF8; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; height: 100%; }}
 
-/* ---------- top navigation (design guide): uppercase, bold, 1px letter spacing, navy ink; current page underlined */
+/* ---------- top navigation (design guide): uppercase, bold, navy ink; current page underlined.
+   The language switch sits on the right, so the menu is centred a little to the left of the page and gets
+   more room than before. Long Uzbek and Russian names are shown in full: no ellipsis, and the menu wraps
+   if it still cannot fit on one line. */
 [data-testid="stHeader"] {{ position: relative; }}
-[data-testid="stTopNav"] {{ position: absolute !important; left: 50%; transform: translateX(-50%); max-width: calc(100% - 170px); justify-content: center !important; gap: 14px; }}
-[data-testid="stTopNavLink"] {{ color: #1E3A2C !important; font-family: "Inter", sans-serif; font-weight: 700; font-size: .7rem; text-transform: uppercase;
-  letter-spacing: 1px; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; background: none !important; white-space: nowrap;
+[data-testid="stTopNav"] {{ position: absolute !important; top: 6px; left: calc(50% - 90px); transform: translateX(-50%); max-width: calc(100% - 200px);
+  justify-content: center !important; flex-wrap: wrap; row-gap: 0; gap: clamp(8px, 1.2vw, 24px); }}
+[data-testid="stTopNavLink"] {{ color: #1E3A2C !important; font-family: "Inter", sans-serif; font-weight: 700;
+  font-size: clamp(.62rem, .85vw, .7rem); text-transform: uppercase;
+  letter-spacing: .5px; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; background: none !important;
   transition: color .25s ease, border-color .25s ease; }}
 [data-testid="stTopNavLink"] p {{ color: inherit !important; margin: 0; font-weight: 700; }}
+/* Streamlit shortens long labels with an ellipsis. Show the whole name on visible links and in the "more" menu.
+   Hidden copies of the links are only used to measure widths, so leave those untouched. */
+[data-testid="stTopNav"] .rc-overflow-item:not([aria-hidden="true"]) [data-testid="stTopNavLink"],
+[data-testid="stTopNav"] .rc-overflow-item:not([aria-hidden="true"]) [data-testid="stTopNavLink"] p,
+[data-testid="stTopNav"] .rc-overflow-item:not([aria-hidden="true"]) .stMarkdownEllipsis,
+[data-testid="stTopNavDropdownLink"] .stMarkdownEllipsis {{ white-space: normal !important; max-width: none !important;
+  overflow: visible !important; text-overflow: clip !important; }}
+[data-testid="stTopNavPopover"] {{ z-index: 999992 !important; width: max-content !important; max-width: min(90vw, 320px) !important; }}
 [data-testid="stTopNavLink"]:hover {{ color: #1F5135 !important; border-bottom-color: #1F5135; }}
 [data-testid="stTopNavLink"][aria-current="page"] {{ color: #1F5135 !important; border-bottom-color: #1F5135; }}
 
-/* ---------- language switch: plain words, the chosen one underlined */
-.st-key-lang_pick [data-baseweb="radio"] > div:first-child {{ display: none; }}
-.st-key-lang_pick label p {{ font-weight: 500; font-size: .92rem; color: {C['ink']}; }}
-.st-key-lang_pick label:has(input:checked) p {{ font-weight: 800; text-decoration: underline; text-underline-offset: 6px; }}
-@media (max-width: 800px) {{ .st-key-lang_pick {{ margin-top: 44px; }} }}
+/* ---------- language switch: one rectangle split into three boxes, fixed in the top-right corner of the header.
+   The chosen box is filled green. Hovering a box draws a line under its text.
+   DOM (Streamlit 1.5x): radiogroup > div > label[data-testid=stRadioOption][data-selected] > div > (dot, stMarkdownContainer) */
+.st-key-lang_pick {{ position: fixed; top: 14px; right: 16px; z-index: 999991; width: auto !important; }}
+.st-key-lang_pick [data-testid="stWidgetLabel"] {{ display: none; }}
+.st-key-lang_pick [role="radiogroup"] {{ display: inline-flex; flex-wrap: nowrap; gap: 0 !important; padding: 0 !important; min-height: 0 !important;
+  background: #FFFFFF; border: 1px solid #D5DFE8; border-radius: 4px; overflow: hidden; }}
+.st-key-lang_pick [role="radiogroup"] > div {{ margin: 0 !important; padding: 0 !important; border-left: 1px solid #D5DFE8; }}
+.st-key-lang_pick [role="radiogroup"] > div:first-child {{ border-left: none; }}
+.st-key-lang_pick [data-testid="stRadioOption"] {{ margin: 0 !important; padding: 0 16px !important; height: 32px; min-height: 0;
+  display: flex; align-items: center; cursor: pointer; background: transparent; transition: background-color .25s ease; }}
+.st-key-lang_pick [data-testid="stRadioOption"] > div {{ gap: 0 !important; padding: 0 !important; margin: 0 !important; }}
+.st-key-lang_pick [data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) {{ display: none !important; }}
+.st-key-lang_pick [data-testid="stRadioOption"] p {{ font-family: "Inter", sans-serif; font-weight: 600; font-size: .75rem;
+  letter-spacing: 1px; line-height: 1; color: #1E3A2C; margin: 0; text-decoration: underline 2px transparent;
+  text-underline-offset: 6px; transition: color .25s ease, text-decoration-color .25s ease; }}
+.st-key-lang_pick [data-testid="stRadioOption"]:hover p {{ text-decoration-color: #1F5135; }}
+.st-key-lang_pick [data-testid="stRadioOption"][data-selected="true"] {{ background: #1F5135; }}
+.st-key-lang_pick [data-testid="stRadioOption"][data-selected="true"] p {{ color: #FFFFFF; }}
+.st-key-lang_pick [data-testid="stRadioOption"][data-selected="true"]:hover p {{ text-decoration-color: #FFFFFF; }}
+.st-key-lang_pick [data-testid="stRadioOption"]:has(input:focus-visible) {{ outline: 2px solid #1F5135; outline-offset: -2px; }}
 
 /* ---------- navigation buttons (st.page_link inside keyed containers) */
 /* ---------- buttons (design guide): primary solid navy, secondary white with a navy-ink text and light border */
@@ -159,6 +190,43 @@ h3 {{ font-size: 1.35rem; font-weight: 700 !important; }}
 .stTabs [aria-selected="true"] p {{ color: #F7F3EA !important; }}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {{ display: none; }}
 label, .stSelectbox label, .stNumberInput label, .stRadio label {{ font-weight: 600 !important; }}
+
+/* ---------- dropdowns (every st.selectbox on the site). One surface: the arrow sits inside the field, drawn as the
+   Lucide chevron-down. The colours are variables, so a page can recolour every dropdown at once
+   (the satellite dashboard sets dark values). Streamlit 1.5x+ DOM: .react-aria-ComboBox > [role=group] > input + button */
+:root {{ --sel-bg: #FFFFFF; --sel-text: #1D2620; --sel-border: #D5DFE8; --sel-border-hover: #9AAA9F; --sel-focus: #1F5135;
+        --sel-ring: rgba(31, 81, 53, .16); --sel-icon: #1E3A2C; --sel-menu-bg: #FFFFFF; --sel-option-hover: #F1ECE0;
+        --sel-option-text: #1D2620; --sel-option-selected: #1F5135; }}
+[data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"] {{ position: relative; display: flex; align-items: center;
+  box-sizing: border-box; height: 40px; min-height: 40px; padding: 0; background: var(--sel-bg) !important;
+  border: 1px solid var(--sel-border) !important; border-radius: 4px; overflow: hidden;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }}
+[data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"]:hover {{ border-color: var(--sel-border-hover) !important; }}
+[data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"]:focus-within {{ border-color: var(--sel-focus) !important;
+  box-shadow: 0 0 0 3px var(--sel-ring); }}
+[data-testid="stSelectbox"] input[role="combobox"] {{ flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; border: 0 !important;
+  background: transparent !important; color: var(--sel-text) !important; -webkit-text-fill-color: var(--sel-text);
+  font-family: "Inter", sans-serif; font-size: .9rem; font-weight: 500; padding: 0 40px 0 12px !important;
+  text-overflow: ellipsis; cursor: pointer; outline: none; }}
+[data-testid="stSelectbox"] button[aria-haspopup="listbox"] {{ position: absolute; top: 0; right: 0; bottom: 0; width: 40px;
+  margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; border: 0 !important;
+  border-radius: 0; background: transparent !important; color: var(--sel-icon) !important; cursor: pointer; }}
+[data-testid="stSelectbox"] button[aria-haspopup="listbox"] svg {{ display: none; }}
+[data-testid="stSelectbox"] button[aria-haspopup="listbox"]::after {{ content: ""; width: 16px; height: 16px;
+  background-color: currentColor; -webkit-mask: {icons.mask("chevron-down")} center / 16px no-repeat;
+  mask: {icons.mask("chevron-down")} center / 16px no-repeat; transition: transform .2s ease; }}
+[data-testid="stSelectbox"] button[aria-expanded="true"]::after {{ transform: rotate(180deg); }}
+[data-testid="stSelectbox"]:has([aria-disabled="true"], input:disabled) .react-aria-ComboBox > [role="group"] {{ opacity: .55; }}
+/* the open list */
+[data-testid="stSelectboxVirtualDropdown"] {{ background: var(--sel-menu-bg) !important; border: 1px solid var(--sel-border) !important;
+  border-radius: 4px !important; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="listbox"] {{ background: transparent !important; padding: 4px 0; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] {{ background: transparent !important; color: var(--sel-option-text) !important;
+  font-family: "Inter", sans-serif; font-size: .9rem; cursor: pointer; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] * {{ color: inherit !important; background: transparent !important; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused="true"],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover {{ background: var(--sel-option-hover) !important; }}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-selected="true"] {{ color: var(--sel-option-selected) !important; font-weight: 600; }}
 
 @media (max-width: 800px) {{
   .hero {{ min-height: 460px; background-position: 62% center; }}
@@ -427,10 +495,11 @@ def footer():
 def pick_region(key, label):
     """Region dropdown shared across pages through st.session_state['region']."""
     from core import REGIONS
+    from i18n import region_name
     names = list(REGIONS)
     current = st.session_state.get("region", "Fergana")
     idx = names.index(current) if current in names else names.index("Fergana")
-    choice = st.selectbox(label, names, index=idx, key=key)
+    choice = st.selectbox(label, names, index=idx, key=key, format_func=region_name)
     st.session_state["region"] = choice
     return choice
 

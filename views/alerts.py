@@ -5,7 +5,7 @@ import streamlit as st
 
 import ui
 from core import CROPS, REGIONS, load_region, threats, timeline
-from i18n import fmt_date, t, weekday
+from i18n import fmt_date, region_name, t, weekday
 
 PHONE = re.compile(r"^\+998\d{9}$")
 TELEGRAM = re.compile(r"^@[A-Za-z0-9_]{4,}$")
@@ -60,7 +60,8 @@ def _subscribe():
     with st.form("subscribe_form", border=True):
         names = list(REGIONS)
         region = st.selectbox(t("al_sub_region"), names,
-                              index=names.index(st.session_state.get("region", "Fergana")), key="sub_region")
+                              index=names.index(st.session_state.get("region", "Fergana")), key="sub_region",
+                              format_func=region_name)
         channel = st.radio(t("al_sub_channel"), ["sms", "telegram", "email"], horizontal=True, key="sub_channel",
                            format_func=lambda c: t({"sms": "ch_sms", "telegram": "ch_telegram", "email": "ch_email"}[c]))
         contact = st.text_input(t("al_sub_contact"), key="sub_contact")
@@ -71,7 +72,7 @@ def _subscribe():
         if not valid:
             st.error(t("al_err_contact"))
         else:
-            st.success(t("al_sub_ok", r=region))
+            st.success(t("al_sub_ok", r=region_name(region)))
     st.caption(t("al_sub_demo"))
 
 

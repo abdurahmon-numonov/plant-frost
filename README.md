@@ -17,7 +17,8 @@ The app needs internet to download weather data from Open-Meteo. If that fails, 
 - `core.py`: regions, crop table, weather download, frost, score and warning rules.
 - `i18n.py`: all text in Uzbek (default), English and Russian.
 - `ui.py`: colours, fonts, animations, cards and charts.
-- `assets/`: photos for the home page. See `assets/README.md`.
+- `regionmap.py`: the clickable region map on the Explore page (inline SVG, needs Streamlit 1.51+).
+- `assets/`: photos for the home page and the region outlines. See `assets/README.md`.
 
 ## Before publishing
 

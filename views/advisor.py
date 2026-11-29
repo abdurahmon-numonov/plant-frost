@@ -1,11 +1,14 @@
 """Crop advisor: a validated form, then ranked recommendations with reasons and risks."""
 from datetime import date
 
+from html import escape
+
 import streamlit as st
 
 import ui
+from crop_art import crop_icon
 from core import CROPS, REGIONS, load_region, score_crops
-from i18n import fmt_date, lang, t
+from i18n import fmt_date, lang, region_name, t
 
 SOILS = ["unknown", "sandy", "loam", "clay", "salty"]
 SEASONS = ["spring", "autumn"]
@@ -20,15 +23,6 @@ def _period(key, season):
     return f"{fmt_date(date(2023, m1, d1))} – {fmt_date(date(2023, m2, d2))}"
 
 
-def _why(r):
-    out = []
-    out.append(t("w_frost_ok") if r["risk"] <= 0.3 else t("w_frost_bad"))
-    out.append(t("w_water_ok") if r["water"] >= 80 else t("w_water_bad"))
-    out.append(t("w_heat_ok") if r["heat"] >= 80 else t("w_heat_bad"))
-    out.append(t("w_salt_ok") if r["salt"] >= 90 else t("w_salt_bad"))
-    return out
-
-
 def _risks(r):
     out = []
     if r["risk"] > 0:
@@ -40,29 +34,75 @@ def _risks(r):
     return out or [t("rc_risk_none")]
 
 
+CARD_CSS = """
+<style>
+.ad-top { display: flex; align-items: center; gap: 16px; }
+.ad-art { flex: none; perspective: 400px; }
+.ad-art svg { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+[class*="st-key-card_rec_"]:hover .ad-art svg { transform: rotateY(18deg) translateY(-4px) scale(1.06); }
+.ad-name { flex: 1; min-width: 0; }
+.ad-verdict { display: inline-block; margin-top: 8px; padding: 4px 8px; border-radius: 4px; font-size: .85rem;
+  font-weight: 700; color: #FFFFFF; background: var(--c); }
+.ad-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ad-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 4px; font-size: .85rem;
+  font-weight: 600; border: 1px solid; cursor: default; }
+.ad-chip.ok { color: #2F4A22; background: #EAF0E2; border-color: #C5D6B2; }
+.ad-chip.bad { color: #5C420C; background: #FBF0D9; border-color: #E9D09A; }
+.ad-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; font-size: .95rem; color: var(--muted); }
+.ad-facts b { color: var(--ink); }
+.ad-name .crop-name { word-break: normal; overflow-wrap: normal; hyphens: auto; }
+@media (max-width: 640px) { .ad-top { gap: 8px; } .ad-art svg { width: 72px; height: 72px; }
+  .ad-top > div:last-child svg { width: 56px; height: 56px; } .ad-name .crop-name { font-size: 1.15rem; } }
+@media (prefers-reduced-motion: reduce) { .ad-art svg { transition: none; } }
+</style>
+"""
+
+# Short label, is it fine, and the full sentence shown on hover.
+def _checks(r):
+    return [("s_frost", r["risk"] <= 0.3, "w_frost_ok" if r["risk"] <= 0.3 else "w_frost_bad"),
+            ("s_water", r["water"] >= 80, "w_water_ok" if r["water"] >= 80 else "w_water_bad"),
+            ("s_heat", r["heat"] >= 80, "w_heat_ok" if r["heat"] >= 80 else "w_heat_bad"),
+            ("s_salt", r["salt"] >= 90, "w_salt_ok" if r["salt"] >= 90 else "w_salt_bad")]
+
+
+def _verdict(score):
+    if score >= 85:
+        return "fit_great", ui.C["safe"]
+    if score >= 70:
+        return "fit_good", ui.C["olive"]
+    return "fit_ok", ui.C["watch"]
+
+
 def _card(i, r, season, water):
+    """Short card: picture, name, one-word verdict, four checks and two facts. Details sit in an expander."""
     key = r["key"]
     c = CROPS[key]
     name = c["names"][lang()]
-    why = "".join(f"<li>{w}</li>" for w in _why(r))
-    risks = "".join(f"<li>{x}</li>" for x in _risks(r))
+    verdict, color = _verdict(r["final"])
+    chips = "".join(f'<span class="ad-chip {"ok" if ok else "bad"}" title="{escape(t(long))}">'
+                    f'{"✓" if ok else "!"} {escape(t(label))}</span>' for label, ok, long in _checks(r))
     st.markdown(
-        f'<div style="display:flex;gap:16px;align-items:center">'
-        f'<div>{ui.circle(r["final"])}</div>'
-        f'<div><div class="eyebrow">#{i + 1} · {t("rc_fit")}</div>'
-        f'<div class="crop-name">{name}</div>'
-        f'<div class="note">{t("income")}: {ui.stars(int(r["income"]))}</div></div></div>'
-        f'<div style="margin-top:12px"><div class="eyebrow">{t("rc_why")}</div>'
-        f'<ul style="margin:4px 0 0 18px;color:#5F6358;font-size:.95rem;padding:0">{why}</ul></div>'
-        f'<div class="facts" style="margin-top:12px">'
-        f'<div><span>📅 {t("rc_period")}</span><b>{_period(key, season)}</b></div>'
-        f'<div><span>💧 {t("rc_water_req")}</span><b>{c["water_mm"]} mm</b></div>'
-        f'<div class="block"><span>🌡️ {t("rc_temp")}</span><b>{t("rc_temp_t", t=c["frost_temp"], h=c["heat_limit"])}</b></div>'
-        f'<div class="block"><span>🧪 {t("rc_soil_c")}</span><b>{t("rc_soil_t2", s=c["salt_tol"], r=r.get("region_salt", "—"))}</b></div>'
-        f'</div>'
-        f'<div style="margin-top:10px"><div class="eyebrow">{t("rc_risks")}</div>'
-        f'<ul style="margin:4px 0 0 18px;color:#5F6358;font-size:.95rem;padding:0">{risks}</ul></div>',
+        f'<div class="ad-top"><div class="ad-art">{crop_icon(key, 104, name)}</div>'
+        f'<div class="ad-name"><div class="eyebrow">#{i + 1}</div><div class="crop-name">{escape(name)}</div>'
+        f'<span class="ad-verdict" style="--c:{color}">{escape(t(verdict))}</span></div>'
+        f'<div>{ui.circle(r["final"], size=72, stroke=7)}</div></div>'
+        f'<div class="ad-chips">{chips}</div>'
+        f'<div class="ad-facts"><span>📅 <b>{_period(key, season)}</b></span>'
+        f'<span>💧 <b>{c["water_mm"]} mm</b></span></div>',
         unsafe_allow_html=True)
+    with st.expander(t("rc_more")):
+        risks = "".join(f"<li>{x}</li>" for x in _risks(r))
+        st.markdown(
+            f'<div class="facts">'
+            f'<div><span>📅 {t("rc_period")}</span><b>{_period(key, season)}</b></div>'
+            f'<div><span>💧 {t("rc_water_req")}</span><b>{c["water_mm"]} mm</b></div>'
+            f'<div class="block"><span>🌡️ {t("rc_temp")}</span><b>{t("rc_temp_t", t=c["frost_temp"], h=c["heat_limit"])}</b></div>'
+            f'<div class="block"><span>🧪 {t("rc_soil_c")}</span><b>{t("rc_soil_t2", s=c["salt_tol"], r=r.get("region_salt", "—"))}</b></div>'
+            f'<div><span>{t("income")}</span><b>{ui.stars(int(r["income"]))}</b></div>'
+            f'</div>'
+            f'<div style="margin-top:8px"><div class="eyebrow">{t("rc_risks")}</div>'
+            f'<ul style="margin:4px 0 0 18px;color:#5F6358;font-size:.95rem;padding:0">{risks}</ul></div>',
+            unsafe_allow_html=True)
 
 
 def render():
@@ -73,7 +113,8 @@ def render():
     current = st.session_state.get("region", "Fergana")
     with st.form("advisor_form", border=True):
         c1, c2 = st.columns(2)
-        region = c1.selectbox(t("rc_region"), names, index=names.index(current), key="rc_region")
+        region = c1.selectbox(t("rc_region"), names, index=names.index(current), key="rc_region",
+                              format_func=region_name)
         soil = c2.selectbox(t("rc_soil"), SOILS, index=0, key="rc_soil",
                             format_func=lambda s: t({"unknown": "soil_unknown", "sandy": "soil_sandy", "loam": "soil_loam",
                                                      "clay": "soil_clay", "salty": "soil_salty"}[s]))
@@ -116,6 +157,7 @@ def render():
     cats = None if advice["cat"] == "all" else {advice["cat"]}
     ranked, july_max, rain = score_crops(hist, salt, extra_water=advice["water"], cats=cats, season=advice["season"])
 
+    st.markdown(CARD_CSS, unsafe_allow_html=True)
     st.markdown(f'<div class="section" style="padding-bottom:0"><h2 style="margin:0">{t("rc_best")}'
                 f'<span class="demo">{t("demo_badge")}</span></h2>'
                 f'<p class="note" style="margin-top:6px">{t("rc_demo")}</p></div>', unsafe_allow_html=True)
