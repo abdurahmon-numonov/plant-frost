@@ -191,7 +191,7 @@ def rain_share(rain, need):
 
 @st.cache_data(show_spinner=False)
 def saved_season_rain():
-    """Apr-Sep rain for every region from the saved history in cache/, without downloading anything.
+    """Aprel-September rain for every region from the saved history in cache/, without downloading anything.
     The history covers a fixed period (HIST_START to HIST_END), so the saved copy matches the live data.
     Used to colour the map; a region without a saved copy is left out."""
     out = {}
