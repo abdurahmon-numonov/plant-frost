@@ -45,7 +45,7 @@ REGION_NAMES = {
     "Samarkand": ("Samarqand", "Самарканд"),
     "Jizzakh": ("Jizzax", "Джизак"),
     "Syrdarya": ("Sirdaryo", "Сырдарья"),
-    "Navoi": ("Navoiy", "Навои"),
+    "Navoiy": ("Navoiy", "Навои"),
     "Bukhara": ("Buxoro", "Бухара"),
     "Kashkadarya": ("Qashqadaryo", "Кашкадарья"),
     "Surkhandarya": ("Surxondaryo", "Сурхандарья"),
